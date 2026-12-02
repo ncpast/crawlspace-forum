@@ -19,12 +19,12 @@ else if (!thread) Astro.response.status = 404;
 
 const replyIds = new Set((thread?.replies ?? []).map((r) => String(r.id)));
 
-function parseContent(text: string) {
+function parseContent(text: string, owner_id: number) {
     const parts: { text: string; ref?: string }[] = [];
     const re = /\bRE:[ \t]*(\d+)\b/g;
     let last = 0;
     for (const m of text.matchAll(re)) {
-        if (!replyIds.has(m[1])) continue;
+        if (!replyIds.has(m[1]) || (+m[1]>=owner_id)) continue;
         if (m.index! > last) parts.push({ text: text.slice(last, m.index) });
         parts.push({ text: m[0], ref: m[1] });
         last = m.index! + m[0].length;
@@ -55,7 +55,7 @@ function parseContent(text: string) {
                 <div class="op" id="op">
                     <h1>{thread.title} <span class="id">#{thread.id}</span></h1>
                     <p style="font-size: 120%;"><b>{thread.author}</b></p>
-                    <p>{parseContent(thread.content).map((p) => p.ref ? <a class="reply-ref" href={`#reply-${p.ref}`}>{p.text}</a> : p.text)}</p>
+                    <p>{parseContent(thread.content, 0).map((p) => p.ref ? <a class="reply-ref" href={`#reply-${p.ref}`}>{p.text}</a> : p.text)}</p>
                 </div>
                 {thread.replies.map((r) => (
                     <div class="reply" id={`reply-${r.id}`}>
@@ -64,7 +64,7 @@ function parseContent(text: string) {
                             <b>{r.author}</b>
                             <button type="button" class="reply-btn" data-reply-to={r.id}>Reply</button>
                         </p>
-                        <p>{parseContent(r.content).map((p) => p.ref ? <a class="reply-ref" href={`#reply-${p.ref}`}>{p.text}</a> : p.text)}</p>
+                        <p>{parseContent(r.content, r.id).map((p) => p.ref ? <a class="reply-ref" href={`#reply-${p.ref}`}>{p.text}</a> : p.text)}</p>
                     </div>
                 ))}
             </article>
