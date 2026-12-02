@@ -33,7 +33,7 @@ Crawlspace is an imageboard-style forum: pick a board, start a thread, reply. Po
 
 Six students built it as a university team project. We host it on our own Proxmox server and deploy it automatically from `main`. Equipped with a full CI/CD pipeline, a pull request can't merge until the tests pass, and each deploy is checked with smoke tests before it counts as done.
 
-Live at [crawlspace-server.buffalo-werner.ts.net](https://crawlspace-server.buffalo-werner.ts.net/). For now the server is only reachable from our private Tailscale network (tailnet), so the link works for team members. We plan to move it to a public domain.
+Live at **[crawlspace.live](https://crawlspace.live/)**.
 
 ## Features
 
@@ -50,11 +50,9 @@ Live at [crawlspace-server.buffalo-werner.ts.net](https://crawlspace-server.buff
 
 > The posts in these screenshots are sample data.
 
-| Boards | Home |
-|---|---|
-| <img src="docs/screenshots/home.png" alt="Board list"> | <img src="docs/screenshots/board.png" alt="Threads on /tech/"> |
-| **Thread** | **New thread** |
-| <img src="docs/screenshots/thread.png" alt="A thread with replies"> | <img src="docs/screenshots/new-thread.png" alt="New thread form"> |
+![alt text](./docs/screenshots/Home.png)
+![alt text](./docs/screenshots/Board.png)
+![alt text](./docs/screenshots/Thread.png)
 
 ## Architecture
 
@@ -159,12 +157,13 @@ Limits: title 100 characters, content 5000, name 30. Invalid input returns `400`
 - [x] Bump ordering and site-wide post numbers
 - [x] Validation and per-IP rate limiting
 - [x] Test gate and automatic deployment
-- [ ] `>>number` mentions that link to the quoted post
-- [ ] Public domain
+- [x] `>>number` mentions that link to the quoted post
+- [x] Public domain
+- [ ] Image uploads
 - [ ] Admin accounts and moderation (deleting posts)
 - [ ] Pagination
 - [ ] Integration tests against a real PostgreSQL in CI
-- [ ] Database backups
+- [ ] Database backups and server redundancy
 
 ## Credits
 
