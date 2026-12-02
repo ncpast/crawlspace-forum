@@ -172,14 +172,18 @@ Limits: title 100 characters, content 5000, name 30. Invalid input returns `400`
 - [x] Reply references: the Reply button adds `RE: <number>`, which links to that reply in the thread
 - [x] Public domain
 - [ ] Image uploads (posts are text-only for now)
-- [ ] Admin accounts and moderation (deleting posts)
+- [ ] Admin accounts, report system and moderation (deleting posts)
+- [ ] Mobile support
+- [ ] Improve front end design
 - [ ] Pagination
 - [ ] Integration tests against a real PostgreSQL in CI
 - [ ] Database backups and server redundancy
+- [ ] Encryption of sensitive data
+- [ ] Terms of service 
 
 ## Credits
 
-| | Role |
+| Dev | Role |
 |---|---|
 | Oleksandr ([@ncpast](https://github.com/ncpast)) | Team and Technical Lead: Architecture, CI/CD, Server Administration, Test Suite, Logo and UI Design |
 | Myroslav ([@Rudnikua](https://github.com/Rudnikua)) | Backend Developer: Read and Create Endpoints, Validation and Bumping, DTOs and Slug Generator, Endpoint Tests |
