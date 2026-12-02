@@ -138,4 +138,4 @@ Commit the new files in `backend/Migrations/`. The database updates itself when 
 | Backend crashes on start with `violates foreign key constraint` | your database was created by an old schema and has data the new migrations can't fit. Delete it and start fresh: `docker compose down -v` (Docker) or `docker compose -f docker-compose.dev.yml down -v` (dev) |
 | Code change not visible in Docker | add `--build` |
 
-More: see [CONTRIBUTING.md](CONTRIBUTING.md) for how we work with Git.
+More: see [CONTRIBUTING.md](../CONTRIBUTING.md) for how we work with Git.

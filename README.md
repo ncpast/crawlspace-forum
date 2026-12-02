@@ -23,9 +23,11 @@
   <a href="#api">API</a>
 </p>
 
+<!--
 <p align="center">
   <img src="docs/screenshots/demo.gif" alt="Creating a thread and replying to it" width="820">
 </p>
+-->
 
 ## About
 
@@ -41,18 +43,28 @@ Live at **[crawlspace.live](https://crawlspace.live/)**.
 - Threads as a single linear scroll of replies, oldest first
 - Bump ordering: a new reply moves its thread to the top of the board
 - Site-wide post numbers shared by threads and replies (`#4727482`)
+- Reply references: a Reply button quotes a post as `RE: 12345`, which links to it in the thread
 - Readable thread URLs: `/tech/thread/my-cool-setup-4727482`
 - Pseudonymous posting with an optional name
 - Server-side validation and per-IP rate limiting
+- Friendly "slow down" message instead of an error page when you hit a rate limit
 - Server-rendered pages with interactive React forms
 
 ## Screenshots
 
 > The posts in these screenshots are sample data.
 
-![alt text](./docs/screenshots/Home.png)
-![alt text](./docs/screenshots/Board.png)
-![alt text](./docs/screenshots/Thread.png)
+**Home**
+
+![Home page: board cards for /tech/ and /random/ with thread counts](./docs/screenshots/Home.png)
+
+**Board**
+
+![The /random/ board: new thread form, thread list and board sidebar](./docs/screenshots/Board.png)
+
+**Thread**
+
+![A thread with replies, one reply highlighted after following an RE: link](./docs/screenshots/Thread.png)
 
 ## Architecture
 
@@ -91,7 +103,7 @@ Pull requests run the tests on a GitHub-hosted runner, and branch protection on 
 |---|---|
 | Host | Proxmox VE on Oleksandr's homelab, Debian Linux |
 | Runtime | Docker Compose (nginx, frontend, backend, database) |
-| Access | Tailscale. The tailnet serves the app over HTTPS and gives the team private access to the server, SSH and Proxmox, with no ports opened to the internet |
+| Access | Public traffic reaches [crawlspace.live](https://crawlspace.live/) through Cloudflare. Tailscale gives the team private access to the server, SSH and Proxmox |
 | Development | Teammates reach the shared server and its services through the same tailnet |
 | Secrets | `.env` lives only on the server, never in the repo |
 
@@ -105,7 +117,7 @@ Pull requests run the tests on a GitHub-hosted runner, and branch protection on 
 | DTOs separate from entities | Clients can't set IDs or timestamps. The server assigns them. [`Dtos/`](backend/Dtos) |
 | Rate limiting by real client IP | Fixed-window limits per IP: 3 threads, 10 replies and 120 reads per minute. The client IP comes from `X-Forwarded-For`, trusted only from the nginx proxy. [`RateLimitingExtensions.cs`](backend/Extensions/RateLimitingExtensions.cs) |
 | URL slugs | Titles become URL slugs, with Polish and other diacritics transliterated (`Zażółć` → `zazolc`), capped at 60 characters. [`SlugGenerator.cs`](backend/Dtos/SlugGenerator.cs) |
-| Tests | 46 xUnit tests: endpoints, validation, bump ordering, rate limiting, slug generation and the JSON contract. [`backend.Tests/`](backend.Tests) |
+| Tests | 65 xUnit tests: endpoints, validation, bump ordering, rate limiting, slug generation and the JSON contract. [`backend.Tests/`](backend.Tests) |
 | CI/CD | Tests block failing PRs, `main` deploys automatically, and smoke tests check each rollout. [`.github/workflows/`](.github/workflows) |
 
 ## Tech stack
@@ -157,9 +169,9 @@ Limits: title 100 characters, content 5000, name 30. Invalid input returns `400`
 - [x] Bump ordering and site-wide post numbers
 - [x] Validation and per-IP rate limiting
 - [x] Test gate and automatic deployment
-- [x] `>>number` mentions that link to the quoted post
+- [x] Reply references: the Reply button adds `RE: <number>`, which links to that reply in the thread
 - [x] Public domain
-- [ ] Image uploads
+- [ ] Image uploads (posts are text-only for now)
 - [ ] Admin accounts and moderation (deleting posts)
 - [ ] Pagination
 - [ ] Integration tests against a real PostgreSQL in CI
