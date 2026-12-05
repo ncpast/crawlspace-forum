@@ -1,12 +1,17 @@
 ﻿---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getBoards } from "../lib/boards";
+import { getBoards, getThreads } from "../lib/boards";
 import { RateLimitError } from "../lib/api";
+import { pluralize } from "../lib/format";
 
 let boards: Awaited<ReturnType<typeof getBoards>> = [];
+let counts: Awaited<ReturnType<typeof getThreads>>[] = [];
 let rateLimited = false;
 try {
-    boards = await getBoards();
+    boards = await getBoards(); 
+    counts = await Promise.all(boards.map((board) => (
+        getThreads(board.slug)
+    )))
 } catch (e) {
     if (e instanceof RateLimitError) rateLimited = true;
     else throw e;
@@ -30,7 +35,7 @@ if (rateLimited) Astro.response.status = 429;
     ) : (
         <>
             <section class="board-grid">
-                {boards.map((board) => (
+                {boards.map((board, i) => (
                     <a class="board-card" href={`/${board.slug}/`}>
                         <div class="board-top">
                             <span class="board-slug">/{board.slug}/</span>
@@ -41,7 +46,7 @@ if (rateLimited) Astro.response.status = 429;
                         <p class="board-description">{board.description}</p>
 
                         <div class="board-foot">
-                            <span>0 threads · last bump —</span>
+                            <span>{pluralize((counts[i] ?? []).length, "thread" , "threads")} · last bump —</span>
                             <span class="board-open">open board →</span>
                         </div>
                     </a>
