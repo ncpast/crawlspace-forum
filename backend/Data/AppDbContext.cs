@@ -8,6 +8,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Post> Posts => Set<Post>();
     public DbSet<Board> Boards => Set<Board>();
     public DbSet<Reply> Replies => Set<Reply>();
+    public DbSet<Account> Accounts => Set<Account>();
+    public DbSet<Session> Sessions => Set<Session>();
+    public DbSet<Ban> Bans => Set<Ban>();
+    public DbSet<Report> Reports => Set<Report>();
+    public DbSet<ModerationLog> ModerationLogs => Set<ModerationLog>();
+    public DbSet<Attachment> Attachments => Set<Attachment>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -47,5 +53,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne(x => x.Post).WithMany(x => x.Replies)
                 .HasForeignKey(x => x.PostId).OnDelete(DeleteBehavior.Cascade);
         });
+
+        b.ConfigureModeration();
     }
 }
