@@ -15,7 +15,7 @@ public class Ban
     public string Reason { get; set; } = "";
     public DateTime? ExpiresAt { get; set; }
     public DateTime? RevokedAt { get; set; }
-    public long? RevokedBy { get; set; }
+    public long? RevokedBy { get; set; }            // Account ID
     public Account? RevokedByAccount { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

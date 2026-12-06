@@ -15,7 +15,7 @@ public class Report
     [Required]
     public string Reason { get; set; } = "";
     public ReportStatus Status { get; set; } = ReportStatus.Open;
-    public long? ResolvedBy { get; set; }
+    public long? ResolvedBy { get; set; }           // Account ID
     public Account? ResolvedByAccount { get; set; }
     public DateTime? ResolvedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
