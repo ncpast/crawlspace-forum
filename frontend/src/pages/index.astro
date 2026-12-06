@@ -2,20 +2,22 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getBoards, getThreads } from "../lib/boards";
 import { RateLimitError } from "../lib/api";
-import { pluralize } from "../lib/format";
+import { pluralize, relTime } from "../lib/format";
 
 let boards: Awaited<ReturnType<typeof getBoards>> = [];
-let counts: Awaited<ReturnType<typeof getThreads>>[] = [];
+let threadsByBoard: Awaited<ReturnType<typeof getThreads>>[] = [];
 let rateLimited = false;
 try {
     boards = await getBoards(); 
-    counts = await Promise.all(boards.map((board) => (
+    threadsByBoard = await Promise.all(boards.map((board) => (
         getThreads(board.slug)
     )))
 } catch (e) {
     if (e instanceof RateLimitError) rateLimited = true;
     else throw e;
 }
+
+const now = Date.now();
 
 if (rateLimited) Astro.response.status = 429;
 ---
@@ -46,7 +48,7 @@ if (rateLimited) Astro.response.status = 429;
                         <p class="board-description">{board.description}</p>
 
                         <div class="board-foot">
-                            <span>{pluralize((counts[i] ?? []).length, "thread" , "threads")} · last bump —</span>
+                            <span>{pluralize((threadsByBoard[i] ?? []).length, "thread" , "threads")} · last bump {relTime(threadsByBoard[i]?.[0]?.bumpedAt, now)}</span>
                             <span class="board-open">open board →</span>
                         </div>
                     </a>
