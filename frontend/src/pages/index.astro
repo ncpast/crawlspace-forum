@@ -1,16 +1,28 @@
 ﻿---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getBoards } from "../lib/boards";
+import { getBoards, getThreads } from "../lib/boards";
 import { RateLimitError } from "../lib/api";
+import { pluralize, relTime } from "../lib/format";
 
 let boards: Awaited<ReturnType<typeof getBoards>> = [];
+let threadsByBoard: Awaited<ReturnType<typeof getThreads>>[] = [];
 let rateLimited = false;
 try {
-    boards = await getBoards();
+    boards = await getBoards(); 
+    threadsByBoard = await Promise.all(boards.map((board) => (
+        getThreads(board.slug)
+    )))
 } catch (e) {
     if (e instanceof RateLimitError) rateLimited = true;
     else throw e;
 }
+
+const now = Date.now();
+
+const latestBumps = boards
+    .flatMap((board, i) => (threadsByBoard[i] ?? []).map((thread) => ({board: board, thread: thread})))
+    .sort((a, b) => Date.parse(b.thread.bumpedAt) - Date.parse(a.thread.bumpedAt))
+    .slice(0, 10)
 
 if (rateLimited) Astro.response.status = 429;
 ---
@@ -30,7 +42,7 @@ if (rateLimited) Astro.response.status = 429;
     ) : (
         <>
             <section class="board-grid">
-                {boards.map((board) => (
+                {boards.map((board, i) => (
                     <a class="board-card" href={`/${board.slug}/`}>
                         <div class="board-top">
                             <span class="board-slug">/{board.slug}/</span>
@@ -41,7 +53,7 @@ if (rateLimited) Astro.response.status = 429;
                         <p class="board-description">{board.description}</p>
 
                         <div class="board-foot">
-                            <span>0 threads · last bump —</span>
+                            <span>{pluralize((threadsByBoard[i] ?? []).length, "thread" , "threads")} · last bump {relTime(threadsByBoard[i]?.[0]?.bumpedAt, now)}</span>
                             <span class="board-open">open board →</span>
                         </div>
                     </a>
@@ -54,7 +66,21 @@ if (rateLimited) Astro.response.status = 429;
 
             <h3 class="section-title">Latest bumps</h3>
             <div class="bump-list">
-                <div class="bump-empty">No threads yet.</div>
+                {latestBumps.length === 0 ? (
+                    <div class="bump-empty">No threads yet.</div>
+                ) : (
+                    latestBumps.map((item) => (
+                        <a href={`/${item.board.slug}/thread/${item.thread.publicId}`} class="thread-card">
+                            <h3><span style="color: var(--accent); font-family: var(--font-mono)">/{item.board.slug}/</span>{item.thread.title}</h3>
+
+                            <div class="thread-meta">
+                                <span>by {item.thread.author}</span>
+                                <span>{pluralize(item.thread.replyCount, "reply" , "replies")}</span>
+                                <span>Bumped {relTime(item.thread.bumpedAt, now)}</span>
+                            </div>
+                        </a>
+                    ))
+                )} 
             </div>
         </>
     )}

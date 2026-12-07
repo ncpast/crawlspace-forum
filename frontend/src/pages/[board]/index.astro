@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getBoard, getThreads } from "../../lib/boards";
 import NewPostForm from "../../components/NewPostForm";
 import { RateLimitError } from "../../lib/api";
+import { pluralize } from "../../lib/format";
 
 const { board: slug } = Astro.params;
 
@@ -54,7 +55,7 @@ else if (!board) Astro.response.status = 404;
 
                                 <div class="thread-meta">
                                     <span>by {t.author}</span>
-                                    <span>{t.replyCount} replies</span>
+                                    <span>{pluralize(t.replyCount, "reply" , "replies")}</span>
                                 </div>
                             </a>
                         ))}
