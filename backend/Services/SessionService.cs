@@ -24,10 +24,12 @@ public class SessionService
     }
 
     private readonly AppDbContext _db;
+    private readonly int _sessionLifetimeDays;
 
-    public SessionService(AppDbContext db)
+    public SessionService(AppDbContext db, IConfiguration configuration)
     {
         _db = db;
+        _sessionLifetimeDays = SessionSettings.GetLifetimeDays(configuration);
     }
 
     public async Task<string> CreateSessionAsync(long accountId)

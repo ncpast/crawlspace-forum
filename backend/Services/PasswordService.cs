@@ -19,15 +19,22 @@ public class PasswordService
 
     public bool VerifyPassword(Account account, string password)
     {
-        if (string.IsNullOrEmpty(account.PasswordHash))
+        if (string.IsNullOrWhiteSpace(account.PasswordHash))
             return false;
 
-        var result = _passwordHasher.VerifyHashedPassword(
-            account,
-            account.PasswordHash,
-            password
-        );
+        try
+        {
+            var result = _passwordHasher.VerifyHashedPassword(
+                account,
+                account.PasswordHash,
+                password
+            );
 
-        return result != PasswordVerificationResult.Failed;
+            return result != PasswordVerificationResult.Failed;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 }

@@ -73,4 +73,23 @@ public class PasswordServiceTests
 
         Assert.False(result);
     }
+
+    [Fact]
+    public void VerifyPassword_MalformedHash_ReturnsFalse()
+    {
+        var service = new PasswordService(new PasswordHasher<Account>());
+
+        var account = new Account
+        {
+            Username = "Tester",
+            PasswordHash = "not-a-valid-base64-hash!!!"
+        };
+
+        var result = service.VerifyPassword(
+            account,
+            "TestPassword123!"
+        );
+
+        Assert.False(result);
+    }
 }

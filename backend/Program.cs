@@ -40,8 +40,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddScoped<IPasswordHasher<Account>, PasswordHasher<Account>>();
 
 builder.Services.AddScoped<PasswordService>();
-
 builder.Services.AddScoped<SessionService>();
+builder.Services.AddScoped<SessionCookieService>();
+builder.Services.AddScoped<CurrentAccountService>();
 
 var app = builder.Build();
 app.UseForwardedHeaders();

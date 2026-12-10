@@ -3,6 +3,7 @@ using Backend.Models;
 using Backend.Services;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using Microsoft.Extensions.Configuration;
 
 namespace Backend.Tests;
 
@@ -57,7 +58,7 @@ public class SessionServiceTests
         db.Accounts.Add(account);
         await db.SaveChangesAsync();
 
-        var service = new SessionService(db);
+        var service = new SessionService(db, CreateConfiguration());
 
         var before = DateTime.UtcNow;
 
@@ -103,7 +104,7 @@ public class SessionServiceTests
         db.Accounts.Add(account);
         await db.SaveChangesAsync();
 
-        var service = new SessionService(db);
+        var service = new SessionService(db, CreateConfiguration());
 
         var token = await service.CreateSessionAsync(account.Id);
 
@@ -128,7 +129,7 @@ public class SessionServiceTests
         db.Accounts.Add(account);
         await db.SaveChangesAsync();
 
-        var service = new SessionService(db);
+        var service = new SessionService(db, CreateConfiguration());
 
         var token = await service.CreateSessionAsync(account.Id);
 
@@ -147,7 +148,7 @@ public class SessionServiceTests
     {
         using var db = CreateDbContext();
 
-        var service = new SessionService(db);
+        var service = new SessionService(db, CreateConfiguration());
 
         var result = await service.ValidateSessionAsync(
             SessionService.GenerateToken()
@@ -170,7 +171,7 @@ public class SessionServiceTests
         db.Accounts.Add(account);
         await db.SaveChangesAsync();
 
-        var service = new SessionService(db);
+        var service = new SessionService(db, CreateConfiguration());
 
         var token = await service.CreateSessionAsync(account.Id);
 
@@ -196,7 +197,7 @@ public class SessionServiceTests
         db.Accounts.Add(account);
         await db.SaveChangesAsync();
 
-        var service = new SessionService(db);
+        var service = new SessionService(db, CreateConfiguration());
 
         var token = await service.CreateSessionAsync(account.Id);
 
@@ -210,5 +211,15 @@ public class SessionServiceTests
         Assert.Null(after);
 
         Assert.Empty(db.Sessions);
+    }
+
+    private static IConfiguration CreateConfiguration()
+    {
+        return new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Authentication:SessionLifetimeDays"] = "7"
+            })
+            .Build();
     }
 }
