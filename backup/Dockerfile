@@ -1,3 +1,4 @@
 FROM postgres:17
 COPY backup.sh /backup.sh
-CMD ["bash", "/backup.sh"]
+COPY nightly.sh /nightly.sh
+CMD ["bash", "/nightly.sh"]
