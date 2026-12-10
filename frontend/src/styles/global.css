@@ -436,6 +436,31 @@ article h1 {
   margin-top: 0;
 }
 
+#rules-gate {
+  max-width: 440px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+#rules-gate::backdrop {
+  background: rgba(20, 22, 43, 0.55);
+}
+
+.rules-gate-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.rules-gate-actions a {
+  color: var(--accent);
+}
+
 .status-value {
   color: var(--accent);
   font-weight: 600;
