@@ -81,7 +81,7 @@ const showGate = path.replace(/\/$/, "") !== "/rules";
             <dialog id="rules-gate" data-version={rules.lastChange} aria-labelledby="rules-gate-title">
                 <h2 id="rules-gate-title">Before you may enter</h2>
                 <p>
-                    You must be 18 or older to use Cralspace, and you must follow the rules.
+                    You must be 18 or older to use Crawlspace, and you must follow the rules.
                 </p>
                 <div class="rules-gate-actions">
                     <a href="/rules">Read the rules</a>
@@ -102,18 +102,25 @@ const showGate = path.replace(/\/$/, "") !== "/rules";
         </script>
 
         <script>
-            const KEY = "cralspace:rules-ack";
-            let acknoledged = false;
+            const KEY = "crawlspace:rules-ack";
+            let acknowledged = false;
 
             document.addEventListener("astro:page-load", () => {
                 const dialog = document.getElementById("rules-gate") as HTMLDialogElement | null;
-                if (!dialog || acknoledged) return;
+                const accept = document.getElementById("rules-accept") as HTMLAnchorElement | null;
+                accept?.addEventListener("click", () => {
+                    try {
+                        localStorage.setItem(KEY, accept.dataset.version ?? "");
+                    } catch {}
+                    acknowledged = true;
+                });
+                if (!dialog || acknowledged) return;
 
                 const version = dialog.dataset.version ?? "";
 
                 try {
                     if (localStorage.getItem(KEY) === version) {
-                        acknoledged = true;
+                        acknowledged = true;
                         return;
                     }
                 } catch {}
@@ -122,14 +129,14 @@ const showGate = path.replace(/\/$/, "") !== "/rules";
                     try {
                         localStorage.setItem(KEY, version);
                     } catch {}
-                    acknoledged = true;
+                    acknowledged = true;
                     dialog.close();
                 });
 
                 dialog.addEventListener("cancel", (event) => event.preventDefault());
 
                 dialog.addEventListener("close", () => {
-                    if (!acknoledged && dialog.isConnected) dialog.showModal();
+                    if (!acknowledged && dialog.isConnected) dialog.showModal();
                 });
 
                 dialog.showModal();
