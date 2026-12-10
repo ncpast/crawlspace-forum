@@ -46,7 +46,7 @@ services:
     build:
       ./backup
     volumes:
-      - ./backups:/backups
+      - ${BACKUP_DIR:-/opt/crawlspace/backups}:/backups
     depends_on:
       db:
         condition: service_healthy
