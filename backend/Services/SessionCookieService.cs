@@ -40,7 +40,6 @@ public class SessionCookieService
 
     public SessionCookieService(IConfiguration configuration)
     {
-        _sessionLifetimeDays = configuration.GetValue<int>(
-            "Authentication:SessionLifetimeDays", 7);
+        _sessionLifetimeDays = SessionSettings.GetLifetimeDays(configuration);
     }
 }

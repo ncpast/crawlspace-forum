@@ -85,8 +85,8 @@ public class SessionServiceTests
 
         Assert.InRange(
             session.ExpiresAt,
-            before.AddDays(7),
-            after.AddDays(7)
+            before.AddDays(14),
+            after.AddDays(14)
         );
     }
 
@@ -218,7 +218,7 @@ public class SessionServiceTests
         return new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Authentication:SessionLifetimeDays"] = "7"
+                ["Authentication:SessionLifetimeDays"] = "14"
             })
             .Build();
     }

@@ -44,7 +44,7 @@ public class SessionService
             AccountId = accountId,
             TokenHash = tokenHash,
             CreatedAt = now,
-            ExpiresAt = now.AddDays(7)
+            ExpiresAt = now.AddDays(_sessionLifetimeDays)
         };
 
         _db.Sessions.Add(session);

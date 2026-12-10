@@ -320,7 +320,7 @@ app.MapGet("/auth/me", async (
         account.Username,
         Role = account.Role.ToString()
     });
-});
+}).RequireRateLimiting("read");
 
 app.Run();
 
