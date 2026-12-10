@@ -40,6 +40,19 @@ services:
       interval: 5s
       retries: 5
 
+  backup:
+    restart: unless-stopped
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    build:
+      ./backup
+    volumes:
+      - ${BACKUP_DIR:-/opt/crawlspace/backups}:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    
+
 volumes:
   dbdata:
 
