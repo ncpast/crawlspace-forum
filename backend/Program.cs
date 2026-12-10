@@ -2,10 +2,12 @@ using Backend;
 using Backend.Data;
 using Backend.Dtos;
 using Backend.Models;
+using Backend.Services;
 using System.Net;
 using Backend.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +36,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
         }
     }
 });
+
+builder.Services.AddScoped<IPasswordHasher<Account>, PasswordHasher<Account>>();
+
+builder.Services.AddScoped<PasswordService>();
+builder.Services.AddScoped<SessionService>();
+builder.Services.AddScoped<SessionCookieService>();
+builder.Services.AddScoped<CurrentAccountService>();
 
 var app = builder.Build();
 app.UseForwardedHeaders();
@@ -295,6 +304,23 @@ app.MapPost("/boards/{board}/posts/{publicId}/replies", async (string board, str
 
     return Results.Created($"/boards/{board}/posts/{publicId}", response);
 }).RequireRateLimiting("create-reply");
+
+app.MapGet("/auth/me", async (
+    HttpContext context,
+    CurrentAccountService currentAccountService) =>
+{
+    var account = await currentAccountService
+        .GetCurrentAccountAsync(context);
+
+    if (account is null)
+        return Results.Unauthorized();
+
+    return Results.Ok(new
+    {
+        account.Username,
+        Role = account.Role.ToString()
+    });
+}).RequireRateLimiting("read");
 
 app.Run();
 
