@@ -41,6 +41,8 @@ builder.Services.AddScoped<IPasswordHasher<Account>, PasswordHasher<Account>>();
 
 builder.Services.AddScoped<PasswordService>();
 
+builder.Services.AddScoped<SessionService>();
+
 var app = builder.Build();
 app.UseForwardedHeaders();
 
