@@ -40,6 +40,18 @@ services:
       interval: 5s
       retries: 5
 
+  backup:
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    build:
+      ./backup
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    
+
 volumes:
   dbdata:
 
