@@ -5,13 +5,19 @@ import "../styles/global.css";
 import { getBoards } from "../lib/boards";
 import type { Board } from "../lib/types";
 
-const { title = "crawlspace" } = Astro.props;
+interface Props {
+    title?: string;
+    sidebar?: boolean;
+}
+
+const { title = "crawlspace", sidebar = true } = Astro.props;
 
 let boards: Board[] = [];
-try {
-    boards = await getBoards();
-} catch {}
-
+if (sidebar){
+    try {
+        boards = await getBoards();
+    } catch {}
+}
 const path = Astro.url.pathname;
 ---
 
@@ -35,7 +41,8 @@ const path = Astro.url.pathname;
 
     <body>
         <div id="loading" role="progressbar" aria-label="Loading page"></div>
-        <div class="shell">
+        <div class:list={["shell", {"shell--bare": !sidebar }]}>
+            {sidebar && (
             <aside class="sidebar">
                 <a class="logo" href="/">Crawlspace<span class="logo-plus">+</span></a>
 
@@ -57,6 +64,7 @@ const path = Astro.url.pathname;
                     <p>be civil. nothing illegal. no spam. posts can't be deleted yet.</p>
                 </div>
             </aside>
+            )}
 
             <div class="content">
                 <main class="container">

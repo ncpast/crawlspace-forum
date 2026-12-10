@@ -55,6 +55,10 @@ textarea {
   min-height: 100vh;
 }
 
+.shell--bare {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .sidebar {
   position: sticky;
   top: 0;

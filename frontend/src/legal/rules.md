@@ -1,7 +1,7 @@
-# Crawlspace rules
-
-Last change: 8th of December, 2026
-
+---
+title: Crawlspace rules
+lastChange: "2026-12-08"
+---
 Crawlspace is a pseudonymous forum. You can share experiences, opinions and creations here. You can post with your name or without it. You do not need many accounts or "burner" accounts to talk freely.
 
 You must be 18 or older to use Crawlspace.
