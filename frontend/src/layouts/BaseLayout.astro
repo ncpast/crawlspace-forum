@@ -4,6 +4,7 @@ import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import { getBoards } from "../lib/boards";
 import type { Board } from "../lib/types";
+import { frontmatter as rules } from "../legal/rules.md";
 
 interface Props {
     title?: string;
@@ -19,6 +20,7 @@ if (sidebar){
     } catch {}
 }
 const path = Astro.url.pathname;
+const showGate = path.replace(/\/$/, "") !== "/rules";
 ---
 
 <html lang="en">
@@ -60,8 +62,10 @@ const path = Astro.url.pathname;
                 </nav>
 
                 <div class="house-rules">
-                    <strong>House rules</strong>
-                    <p>be civil. nothing illegal. no spam. posts can't be deleted yet.</p>
+                    <footer class="site-footer">
+                        <strong><a href="/rules">/house rules/</a></strong>
+                        <p>be civil. nothing illegal. no spam. posts can't be deleted yet.</p>
+                    </footer>
                 </div>
             </aside>
             )}
@@ -69,7 +73,7 @@ const path = Astro.url.pathname;
             <div class="content">
                 <main class="container">
                     <slot />
-                </main>
+                </main>      
             </div>
         </div>
 

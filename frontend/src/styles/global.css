@@ -146,6 +146,18 @@ textarea {
   padding: 50px 0 60px;
 }
 
+.site-footer {
+  width: min(1170px, calc(100% - 60px));
+  margin: 0 auto;
+  padding: 0 0 32px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+}
+
 .page-heading {
   margin-bottom: 36px;
 }
@@ -466,6 +478,9 @@ article h1 {
   .container {
     width: calc(100% - 32px);
     padding: 32px 0 40px;
+  }
+  .site-footer {
+    width: calc(100% - 32px);
   }
 
   .page-heading h1 {
