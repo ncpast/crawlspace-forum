@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using Backend.Data;
+using System.Text.Json;
 
 namespace Backend.Tests;
 
@@ -45,6 +46,13 @@ public class AuthIntegrationTests
                 BaseAddress = new Uri("https://localhost"),
                 HandleCookies = true
             });
+        
+        var unauthenticated = await client.GetAsync("/auth/me");
+
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            unauthenticated.StatusCode
+        );
 
         // Before login, the request should be unauthenticated
         var beforeLogin = await client.GetAsync("/__test/auth/me");
@@ -67,6 +75,27 @@ public class AuthIntegrationTests
 
         // The browser sends the cookie with the next request
         var afterLogin = await client.GetAsync("/__test/auth/me");
+
+        var meResponse = await client.GetAsync("/auth/me");
+
+        Assert.Equal(
+            HttpStatusCode.OK,
+            meResponse.StatusCode
+        );
+
+        using var document = JsonDocument.Parse(
+            await meResponse.Content.ReadAsStringAsync()
+        );
+
+        Assert.Equal(
+            "Tester",
+            document.RootElement.GetProperty("username").GetString()
+        );
+
+        Assert.Equal(
+            "User",
+            document.RootElement.GetProperty("role").GetString()
+        );
 
         Assert.Equal(
             HttpStatusCode.OK,
@@ -99,6 +128,13 @@ public class AuthIntegrationTests
 
         // The browser should no longer be authenticated.
         var afterLogout = await client.GetAsync("/__test/auth/me");
+
+        var afterLogoutMe = await client.GetAsync("/auth/me");
+
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            afterLogoutMe.StatusCode
+        );
 
         Assert.Equal(
             HttpStatusCode.Unauthorized,

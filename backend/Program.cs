@@ -305,6 +305,23 @@ app.MapPost("/boards/{board}/posts/{publicId}/replies", async (string board, str
     return Results.Created($"/boards/{board}/posts/{publicId}", response);
 }).RequireRateLimiting("create-reply");
 
+app.MapGet("/auth/me", async (
+    HttpContext context,
+    CurrentAccountService currentAccountService) =>
+{
+    var account = await currentAccountService
+        .GetCurrentAccountAsync(context);
+
+    if (account is null)
+        return Results.Unauthorized();
+
+    return Results.Ok(new
+    {
+        account.Username,
+        Role = account.Role.ToString()
+    });
+});
+
 app.Run();
 
 public partial class Program { }

@@ -5,7 +5,7 @@ public static class SessionSettings
     public static int GetLifetimeDays(IConfiguration configuration)
     {
         int days = configuration.GetValue<int>(
-            "Authentication:SessionLifetimeDays", 7);
+            "Authentication:SessionLifetimeDays", 30);
 
         if (days < 1 || days > 30)
         {

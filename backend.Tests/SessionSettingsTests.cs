@@ -41,4 +41,14 @@ public class SessionSettingsTests
 
         Assert.Equal(days, result);
     }
+
+    [Fact]
+    public void MissingLifetime_UsesThirtyDayDefault()
+    {
+        var configuration = new ConfigurationBuilder().Build();
+
+        var result = SessionSettings.GetLifetimeDays(configuration);
+
+        Assert.Equal(30, result);
+    }
 }

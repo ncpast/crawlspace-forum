@@ -92,4 +92,68 @@ public class PasswordServiceTests
 
         Assert.False(result);
     }
+
+    [Fact]
+    public void GenerateRecoveryCode_ProducesUniqueCodes()
+    {
+        var service = new PasswordService(new PasswordHasher<Account>());
+
+        var code1 = service.GenerateRecoveryCode();
+        var code2 = service.GenerateRecoveryCode();
+
+        Assert.NotEqual(code1, code2);
+        Assert.Equal(64, code1.Length);
+        Assert.Equal(64, code2.Length);
+    }
+
+    [Fact]
+    public void VerifyRecoveryCode_CorrectCode_ReturnsTrue()
+    {
+        var service = new PasswordService(new PasswordHasher<Account>());
+
+        var account = new Account
+        {
+            Username = "Tester",
+            NormalizedUsername = "TESTER"
+        };
+
+        var recoveryCode = service.GenerateRecoveryCode();
+
+        account.RecoveryCodeHash = service.HashRecoveryCode(
+            account,
+            recoveryCode
+        );
+
+        Assert.NotEqual(recoveryCode, account.RecoveryCodeHash);
+
+        var result = service.VerifyRecoveryCode(account, recoveryCode);
+
+        Assert.True(result);
+    }
+
+    [Fact]
+    public void VerifyRecoveryCode_IncorrectCode_ReturnsFalse()
+    {
+        var service = new PasswordService(new PasswordHasher<Account>());
+
+        var account = new Account
+        {
+            Username = "Tester",
+            NormalizedUsername = "TESTER"
+        };
+
+        var recoveryCode = service.GenerateRecoveryCode();
+
+        account.RecoveryCodeHash = service.HashRecoveryCode(
+            account,
+            recoveryCode
+        );
+
+        var result = service.VerifyRecoveryCode(
+            account,
+            service.GenerateRecoveryCode()
+        );
+
+        Assert.False(result);
+    }
 }
