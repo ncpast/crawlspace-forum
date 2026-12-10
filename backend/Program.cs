@@ -2,10 +2,12 @@ using Backend;
 using Backend.Data;
 using Backend.Dtos;
 using Backend.Models;
+using Backend.Services;
 using System.Net;
 using Backend.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +36,10 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
         }
     }
 });
+
+builder.Services.AddScoped<IPasswordHasher<Account>, PasswordHasher<Account>>();
+
+builder.Services.AddScoped<PasswordService>();
 
 var app = builder.Build();
 app.UseForwardedHeaders();
