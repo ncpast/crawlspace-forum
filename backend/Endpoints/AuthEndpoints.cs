@@ -101,6 +101,58 @@ public static class AuthEndpoints
             recoveryCode
         ));
     });
+
+    app.MapPost("/auth/login", async (
+        LoginRequest request,
+        AppDbContext db,
+        PasswordService passwords,
+        SessionService sessions,
+        SessionCookieService cookies,
+        HttpContext context) =>
+    {
+        // Check that credentials were provided
+        if (string.IsNullOrWhiteSpace(request.Username) ||
+            string.IsNullOrEmpty(request.Password))
+        {
+            return Results.BadRequest(new
+            {
+                message = "Username and password are required."
+            });
+        }
+
+        var normalizedUsername = request.Username.ToUpperInvariant();
+
+        var account = await db.Accounts
+            .FirstOrDefaultAsync(a =>
+                a.NormalizedUsername == normalizedUsername);
+
+        // Reject unknown or deleted accounts
+        if (account is null || account.DeletedAt is not null)
+        {
+            return Results.Json(
+                new { message = "Invalid username or password." },
+                statusCode: StatusCodes.Status401Unauthorized
+            );
+        }
+
+        if (!passwords.VerifyPassword(account, request.Password))
+        {
+            return Results.Json(
+                new { message = "Invalid username or password." },
+                statusCode: StatusCodes.Status401Unauthorized
+            );
+        }
+
+        var token = await sessions.CreateSessionAsync(account.Id);
+
+        cookies.SetCookie(context, token);
+
+        return Results.Ok(new AuthResponse(
+            account.Username,
+            account.Role.ToString()
+        ));
+    });
+
     }
 
     private static bool IsValidUsername(string? username)
