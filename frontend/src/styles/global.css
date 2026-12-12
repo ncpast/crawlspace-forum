@@ -55,6 +55,10 @@ textarea {
   min-height: 100vh;
 }
 
+.shell--bare {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .sidebar {
   position: sticky;
   top: 0;
@@ -140,6 +144,18 @@ textarea {
   width: min(1170px, calc(100% - 60px));
   margin: 0 auto;
   padding: 50px 0 60px;
+}
+
+.site-footer {
+  width: min(1170px, calc(100% - 60px));
+  margin: 0 auto;
+  padding: 0 0 32px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.site-footer a:hover {
+  color: var(--accent);
 }
 
 .page-heading {
@@ -420,6 +436,31 @@ article h1 {
   margin-top: 0;
 }
 
+#rules-gate {
+  max-width: 440px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+#rules-gate::backdrop {
+  background: rgba(20, 22, 43, 0.55);
+}
+
+.rules-gate-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.rules-gate-actions a {
+  color: var(--accent);
+}
+
 .status-value {
   color: var(--accent);
   font-weight: 600;
@@ -462,6 +503,9 @@ article h1 {
   .container {
     width: calc(100% - 32px);
     padding: 32px 0 40px;
+  }
+  .site-footer {
+    width: calc(100% - 32px);
   }
 
   .page-heading h1 {

@@ -4,15 +4,23 @@ import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import { getBoards } from "../lib/boards";
 import type { Board } from "../lib/types";
+import { frontmatter as rules } from "../legal/rules.md";
 
-const { title = "crawlspace" } = Astro.props;
+interface Props {
+    title?: string;
+    sidebar?: boolean;
+}
+
+const { title = "crawlspace", sidebar = true } = Astro.props;
 
 let boards: Board[] = [];
-try {
-    boards = await getBoards();
-} catch {}
-
+if (sidebar){
+    try {
+        boards = await getBoards();
+    } catch {}
+}
 const path = Astro.url.pathname;
+const showGate = path.replace(/\/$/, "") !== "/rules";
 ---
 
 <html lang="en">
@@ -35,7 +43,8 @@ const path = Astro.url.pathname;
 
     <body>
         <div id="loading" role="progressbar" aria-label="Loading page"></div>
-        <div class="shell">
+        <div class:list={["shell", {"shell--bare": !sidebar }]}>
+            {sidebar && (
             <aside class="sidebar">
                 <a class="logo" href="/">Crawlspace<span class="logo-plus">+</span></a>
 
@@ -53,24 +62,84 @@ const path = Astro.url.pathname;
                 </nav>
 
                 <div class="house-rules">
-                    <strong>House rules</strong>
-                    <p>be civil. nothing illegal. no spam. posts can't be deleted yet.</p>
+                    <footer class="site-footer">
+                        <strong><a href="/rules">/house rules/</a></strong>
+                        <p>be civil. nothing illegal. no spam. posts can't be deleted yet.</p>
+                    </footer>
                 </div>
             </aside>
+            )}
 
             <div class="content">
                 <main class="container">
                     <slot />
-                </main>
+                </main>      
             </div>
         </div>
-
+        
+        {showGate && (
+            <dialog id="rules-gate" data-version={rules.lastChange} aria-labelledby="rules-gate-title">
+                <h2 id="rules-gate-title">Before you may enter</h2>
+                <p>
+                    You must be 18 or older to use Crawlspace, and you must follow the rules.
+                </p>
+                <div class="rules-gate-actions">
+                    <a href="/rules">Read the rules</a>
+                    <button type="button" id="rules-gate-accept" autofocus>
+                        I'm 18 or older and I agree
+                    </button>
+                </div>
+            </dialog>
+        )}
+        
         <script>
             document.addEventListener("astro:before-preparation", () => {
                 document.getElementById("loading")?.classList.add("show");
             });
             document.addEventListener("astro:after-preparation", () => {
                 document.getElementById("loading")?.classList.remove("show");
+            });
+        </script>
+
+        <script>
+            const KEY = "crawlspace:rules-ack";
+            let acknowledged = false;
+
+            document.addEventListener("astro:page-load", () => {
+                const dialog = document.getElementById("rules-gate") as HTMLDialogElement | null;
+                const accept = document.getElementById("rules-accept") as HTMLAnchorElement | null;
+                accept?.addEventListener("click", () => {
+                    try {
+                        localStorage.setItem(KEY, accept.dataset.version ?? "");
+                    } catch {}
+                    acknowledged = true;
+                });
+                if (!dialog || acknowledged) return;
+
+                const version = dialog.dataset.version ?? "";
+
+                try {
+                    if (localStorage.getItem(KEY) === version) {
+                        acknowledged = true;
+                        return;
+                    }
+                } catch {}
+                
+                dialog.querySelector("#rules-gate-accept")?.addEventListener("click", () => {
+                    try {
+                        localStorage.setItem(KEY, version);
+                    } catch {}
+                    acknowledged = true;
+                    dialog.close();
+                });
+
+                dialog.addEventListener("cancel", (event) => event.preventDefault());
+
+                dialog.addEventListener("close", () => {
+                    if (!acknowledged && dialog.isConnected) dialog.showModal();
+                });
+
+                dialog.showModal();
             });
         </script>
     </body>

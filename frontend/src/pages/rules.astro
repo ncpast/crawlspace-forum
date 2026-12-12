@@ -1,0 +1,26 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { Content, frontmatter } from "../legal/rules.md";
+
+const lastChange = new Date(frontmatter.lastChange).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+});
+---
+
+<BaseLayout title="crawlspace - rules" sidebar={false}>
+    <div class="page-heading">
+        <h1>{frontmatter.title}</h1>
+        <p>Last change: {lastChange}</p>
+    </div>
+
+    <div class="status-card legal">
+        <Content />
+    </div>
+    <a href="/" id="rules-accept" data-version={frontmatter.lastChange}>
+        I'm 18 or older and I agree, take me to the boards →
+    </a>
+</BaseLayout>
+
