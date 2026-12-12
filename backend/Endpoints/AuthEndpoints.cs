@@ -11,6 +11,9 @@ public static class AuthEndpoints
 {
     public static void MapAuthEndpoints(this WebApplication app)
     {
+        var minPasswordLen = app.Configuration.GetValue<int>("SizeConstraints:Passwords:min");
+        var maxPasswordLen = app.Configuration.GetValue<int>("SizeConstraints:Passwords:max");
+        
         app.MapPost("/auth/signup", async (
         SignupRequest request,
         AppDbContext db,
@@ -29,11 +32,19 @@ public static class AuthEndpoints
         }
 
         if (string.IsNullOrEmpty(request.Password) ||
-            request.Password.Length < 8)
+            request.Password.Length < minPasswordLen)
         {
             return Results.BadRequest(new
             {
-                message = "Password must contain at least 8 characters."
+                message = "Password must contain at least " + minPasswordLen + " characters."
+            });
+        }
+
+        if (request.Password.Length > maxPasswordLen)
+        {
+            return Results.BadRequest(new
+            {
+                message = "Password must contain at most " + maxPasswordLen + " characters."
             });
         }
 
@@ -120,6 +131,17 @@ public static class AuthEndpoints
             });
         }
 
+        // Omitting min check since users who signed up with an 8 character password
+        // will not be able to log in if the constraint changes 
+
+        if (request.Password.Length > maxPasswordLen)
+        {
+            return Results.Json(new
+            {
+                message = "Invalid username or password."
+            }, statusCode: StatusCodes.Status401Unauthorized);
+        }
+
         var normalizedUsername = request.Username.ToUpperInvariant();
 
         var account = await db.Accounts
@@ -178,11 +200,19 @@ public static class AuthEndpoints
     {
         // Validate the new password.
         if (string.IsNullOrEmpty(request.NewPassword) ||
-            request.NewPassword.Length < 8)
+            request.NewPassword.Length < minPasswordLen)
         {
             return Results.BadRequest(new
             {
-                message = "New password must contain at least 8 characters."
+                message = "New password must contain at least " + minPasswordLen + " characters."
+            });
+        }
+        
+        if (request.NewPassword.Length > maxPasswordLen)
+        {
+            return Results.BadRequest(new
+            {
+                message = "New password must contain at most " + maxPasswordLen + " characters."
             });
         }
 

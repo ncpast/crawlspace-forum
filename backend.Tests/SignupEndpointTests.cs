@@ -5,6 +5,7 @@ using Backend.Dtos;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using Xunit;
 
 namespace Backend.Tests;
@@ -99,6 +100,41 @@ public class SignupEndpointTests
         );
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Signup_TooLongPassword_Returns400()
+    {
+        using var factory = new ForumTestFactory();
+        using var client = factory.CreateClient();
+
+        var config = factory.Services.GetRequiredService<IConfiguration>();
+        var maxPasswordLen = config.GetValue<int>("SizeConstraints:Passwords:max", 128);
+
+        var response = await client.PostAsJsonAsync(
+            "/auth/signup",
+            new SignupRequest("Tester123", new string('a', maxPasswordLen + 1))
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+
+    [Fact]
+    public async Task Password_Boundary()
+    {
+        using var factory = new ForumTestFactory();
+        using var client = factory.CreateClient();
+        
+        var config = factory.Services.GetRequiredService<IConfiguration>();
+        var maxPasswordLen = config.GetValue<int>("SizeConstraints:Passwords:max", 128);
+
+        var response = await client.PostAsJsonAsync(
+            "/auth/signup",
+            new SignupRequest("Tester123", new string('a', maxPasswordLen))
+        );
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
     [Fact]
