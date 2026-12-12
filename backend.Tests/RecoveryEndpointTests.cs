@@ -5,6 +5,7 @@ using Backend.Dtos;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using Xunit;
 
 namespace Backend.Tests;
@@ -198,6 +199,27 @@ public class RecoveryEndpointTests
                 "RecoveryTester",
                 "SomeRecoveryCode",
                 newPassword
+            )
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Recover_TooLongNewPassword_Returns400()
+    {
+        using var factory = new ForumTestFactory();
+        using var client = factory.CreateClient();
+
+        var config = factory.Services.GetRequiredService<IConfiguration>();
+        var maxPasswordLen = config.GetValue<int>("SizeConstraints:Passwords:max", 128);
+
+        var response = await client.PostAsJsonAsync(
+            "/auth/recover",
+            new RecoverRequest(
+                "RecoveryTester",
+                "SomeRecoveryCode",
+                new string('a', maxPasswordLen + 1)
             )
         );
 
