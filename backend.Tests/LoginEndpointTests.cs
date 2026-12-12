@@ -7,6 +7,7 @@ using Backend.Services;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using Xunit;
 
 namespace Backend.Tests;
@@ -177,5 +178,30 @@ public class LoginEndpointTests
         );
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Login_TooLongPassword_Returns401()
+    {
+        using var factory = new ForumTestFactory();
+
+        var config = factory.Services.GetRequiredService<IConfiguration>();
+        var maxPasswordLen = config.GetValue<int>("SizeConstraints:Passwords:max", 128);
+        var longPassword = new string('a', maxPasswordLen + 1);
+
+        await CreateTestAccountAsync(factory, "Tester123", longPassword);
+
+        using var client = factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync(
+            "/auth/login",
+            new LoginRequest("Tester123", longPassword)
+        );
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Empty(db.Sessions);
     }
 }
