@@ -16,75 +16,23 @@ using Xunit;
 
 namespace Backend.Tests;
 
-public class ForumTestFactory : WebApplicationFactory<Program>
+[Collection("Postgres")]
+public class ReadEndpointsTests : IDisposable
 {
-    private readonly bool _useRealRateLimits;
-
-    public ForumTestFactory()
-    {
-        _useRealRateLimits = false;
-    }
-
-    internal ForumTestFactory(bool useRealRateLimits)
-    {
-        _useRealRateLimits = useRealRateLimits;
-    }
-
-    private readonly string _dbName = Guid.NewGuid().ToString();
-
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        if (!_useRealRateLimits)
-        {
-            builder.ConfigureAppConfiguration((context, config) =>
-            {
-                config.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["RateLimiting:CreatePostLimit"] = "10000",
-                    ["RateLimiting:CreateReplyLimit"] = "10000",
-                    ["RateLimiting:ReadLimit"] = "10000"
-                });
-            });
-        }
-
-        builder.ConfigureServices(services =>
-        {
-            // remove the app's Npgsql registration
-            services.RemoveAll<DbContextOptions<AppDbContext>>();
-            services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
-
-            services.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(_dbName));
-        });
-    }
-
-    // create the DB (with the HasData boards) as soon as the host starts,
-    // so every test sees tech/random whether or not it calls Seed
-    protected override IHost CreateHost(IHostBuilder builder)
-    {
-        var host = base.CreateHost(builder);
-        using var scope = host.Services.CreateScope();
-        scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
-        return host;
-    }
-
-    public void Seed(Action<AppDbContext> seedAction)
-    {
-        using var scope = Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        seedAction(db);
-        db.SaveChanges();
-    }
-}
-
-public class ReadEndpointsTests : IClassFixture<ForumTestFactory>
-{
+    private readonly PostgresFixture  _pg;
     private readonly ForumTestFactory _factory;
-    private readonly HttpClient _client;
+    private readonly HttpClient       _client;
 
-    public ReadEndpointsTests(ForumTestFactory factory)
+    public ReadEndpointsTests(PostgresFixture pg)
     {
-        _factory = factory;
-        _client = factory.CreateClient();
+        _pg = pg;
+        _factory = new ForumTestFactory(pg.ConnectionString);
+        _client = _factory.CreateClient();
+    }
+
+    public void Dispose() 
+    {
+        _factory.Dispose();
     }
 
     [Fact]
@@ -182,7 +130,7 @@ public class ReadEndpointsTests : IClassFixture<ForumTestFactory>
     [Fact]
     public async Task GetBoardPosts_CapsAt50Posts()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         var client = factory.CreateClient();
 
         factory.Seed(db =>
@@ -332,7 +280,7 @@ public class ReadEndpointsTests : IClassFixture<ForumTestFactory>
     [Fact]
     public async Task GetBoardPosts_EmptyBoard_ReturnsEmptyArray()
     {
-        using var factory = new ForumTestFactory(); // fresh DB: seeded boards, no posts
+        using var factory = new ForumTestFactory(_pg.ConnectionString); // fresh DB: seeded boards, no posts
         var client = factory.CreateClient();
 
         var response = await client.GetAsync("/boards/random/posts");
@@ -344,7 +292,7 @@ public class ReadEndpointsTests : IClassFixture<ForumTestFactory>
     [Fact]
     public async Task GetBoards_JsonIsCamelCase()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         var client = factory.CreateClient();
 
         var response = await client.GetAsync("/boards");
@@ -361,7 +309,7 @@ public class ReadEndpointsTests : IClassFixture<ForumTestFactory>
     [Fact]
     public async Task GetBoardPosts_JsonIsCamelCase_WithUtcTimestamps()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         var time = new DateTime(2026, 11, 1, 12, 0, 0, DateTimeKind.Utc);
         factory.Seed(db =>
         {
@@ -388,7 +336,7 @@ public class ReadEndpointsTests : IClassFixture<ForumTestFactory>
     [Fact]
     public async Task GetThread_JsonIsCamelCase_WithUtcTimestamps()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         var time = new DateTime(2026, 11, 1, 12, 0, 0, DateTimeKind.Utc);
         factory.Seed(db =>
         {

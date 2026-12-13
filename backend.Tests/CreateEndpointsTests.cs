@@ -7,15 +7,23 @@ using Xunit;
 
 namespace Backend.Tests;
 
-public class CreateEndpointsTests : IClassFixture<ForumTestFactory>
+[Collection("Postgres")]
+public class CreateEndpointsTests : IDisposable
 {
+    private readonly PostgresFixture  _pg;
     private readonly ForumTestFactory _factory;
-    private readonly HttpClient _client;
+    private readonly HttpClient       _client;
 
-    public CreateEndpointsTests(ForumTestFactory factory)
+    public CreateEndpointsTests(PostgresFixture pg)
     {
-        _factory = factory;
-        _client = factory.CreateClient();
+        _pg      = pg;
+        _factory = new ForumTestFactory(pg.ConnectionString);
+        _client  = _factory.CreateClient();
+    }
+
+    public void Dispose() 
+    {
+        _factory.Dispose();
     }
 
     [Fact]
@@ -152,7 +160,7 @@ public class CreateEndpointsTests : IClassFixture<ForumTestFactory>
     [Fact]
     public async Task CreatePost_AppearsFirstOnItsBoard()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         var client = factory.CreateClient();
 
         // Create older post
@@ -301,7 +309,7 @@ public class CreateEndpointsTests : IClassFixture<ForumTestFactory>
     [Fact]
     public async Task CreateReply_MovesItsPostToTheTop_AndIncrementsReplyCount()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         var client = factory.CreateClient();
 
         // Create first post (Post A)
