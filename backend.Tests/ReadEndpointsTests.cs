@@ -16,67 +16,8 @@ using Xunit;
 
 namespace Backend.Tests;
 
-public class ForumTestFactory : WebApplicationFactory<Program>
-{
-    private readonly bool _useRealRateLimits;
-
-    public ForumTestFactory()
-    {
-        _useRealRateLimits = false;
-    }
-
-    internal ForumTestFactory(bool useRealRateLimits)
-    {
-        _useRealRateLimits = useRealRateLimits;
-    }
-
-    private readonly string _dbName = Guid.NewGuid().ToString();
-
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        if (!_useRealRateLimits)
-        {
-            builder.ConfigureAppConfiguration((context, config) =>
-            {
-                config.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["RateLimiting:CreatePostLimit"] = "10000",
-                    ["RateLimiting:CreateReplyLimit"] = "10000",
-                    ["RateLimiting:ReadLimit"] = "10000"
-                });
-            });
-        }
-
-        builder.ConfigureServices(services =>
-        {
-            // remove the app's Npgsql registration
-            services.RemoveAll<DbContextOptions<AppDbContext>>();
-            services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
-
-            services.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(_dbName));
-        });
-    }
-
-    // create the DB (with the HasData boards) as soon as the host starts,
-    // so every test sees tech/random whether or not it calls Seed
-    protected override IHost CreateHost(IHostBuilder builder)
-    {
-        var host = base.CreateHost(builder);
-        using var scope = host.Services.CreateScope();
-        scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
-        return host;
-    }
-
-    public void Seed(Action<AppDbContext> seedAction)
-    {
-        using var scope = Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        seedAction(db);
-        db.SaveChanges();
-    }
-}
-
-public class ReadEndpointsTests : IClassFixture<ForumTestFactory>
+[Collection("Postgres")]
+public class ReadEndpointsTests
 {
     private readonly ForumTestFactory _factory;
     private readonly HttpClient _client;
