@@ -11,12 +11,20 @@ using System.Text.Json;
 
 namespace Backend.Tests;
 
+[Collection("Postgres")]
 public class AuthIntegrationTests
 {
+    private readonly PostgresFixture _pg;
+
+    public AuthIntegrationTests(PostgresFixture pg)
+    {
+        _pg = pg;
+    }
+
     [Fact]
     public async Task SessionCookie_AuthenticatesSubsequentRequest()
     {
-        using var baseFactory = new ForumTestFactory();
+        using var baseFactory = new ForumTestFactory(_pg.ConnectionString);
 
         using var factory = baseFactory.WithWebHostBuilder(builder =>
         {
