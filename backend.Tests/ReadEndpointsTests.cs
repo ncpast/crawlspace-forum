@@ -19,13 +19,15 @@ namespace Backend.Tests;
 [Collection("Postgres")]
 public class ReadEndpointsTests
 {
+    private readonly PostgresFixture  _pg;
     private readonly ForumTestFactory _factory;
-    private readonly HttpClient _client;
+    private readonly HttpClient       _client;
 
-    public ReadEndpointsTests(ForumTestFactory factory)
+    public ReadEndpointsTests(PostgresFixture pg)
     {
-        _factory = factory;
-        _client = factory.CreateClient();
+        _pg = pg;
+        _factory = new ForumTestFactory(pg.ConnectionString);
+        _client = _factory.CreateClient();
     }
 
     [Fact]
@@ -123,7 +125,7 @@ public class ReadEndpointsTests
     [Fact]
     public async Task GetBoardPosts_CapsAt50Posts()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         var client = factory.CreateClient();
 
         factory.Seed(db =>
@@ -273,7 +275,7 @@ public class ReadEndpointsTests
     [Fact]
     public async Task GetBoardPosts_EmptyBoard_ReturnsEmptyArray()
     {
-        using var factory = new ForumTestFactory(); // fresh DB: seeded boards, no posts
+        using var factory = new ForumTestFactory(_pg.ConnectionString); // fresh DB: seeded boards, no posts
         var client = factory.CreateClient();
 
         var response = await client.GetAsync("/boards/random/posts");
@@ -285,7 +287,7 @@ public class ReadEndpointsTests
     [Fact]
     public async Task GetBoards_JsonIsCamelCase()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         var client = factory.CreateClient();
 
         var response = await client.GetAsync("/boards");
@@ -302,7 +304,7 @@ public class ReadEndpointsTests
     [Fact]
     public async Task GetBoardPosts_JsonIsCamelCase_WithUtcTimestamps()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         var time = new DateTime(2026, 11, 1, 12, 0, 0, DateTimeKind.Utc);
         factory.Seed(db =>
         {
@@ -329,7 +331,7 @@ public class ReadEndpointsTests
     [Fact]
     public async Task GetThread_JsonIsCamelCase_WithUtcTimestamps()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         var time = new DateTime(2026, 11, 1, 12, 0, 0, DateTimeKind.Utc);
         factory.Seed(db =>
         {

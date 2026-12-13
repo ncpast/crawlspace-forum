@@ -21,7 +21,4 @@ public class PostgresFixture : IAsyncLifetime
 }
 
 [CollectionDefinition("Postgres")]
-public class PostgresCollection : ICollectionFixture<PostgresFixture> 
-{ 
-
-}
+public class PostgresCollection : ICollectionFixture<PostgresFixture> {}
