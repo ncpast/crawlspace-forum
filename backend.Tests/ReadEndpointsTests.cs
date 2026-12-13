@@ -17,7 +17,7 @@ using Xunit;
 namespace Backend.Tests;
 
 [Collection("Postgres")]
-public class ReadEndpointsTests
+public class ReadEndpointsTests : IDisposable
 {
     private readonly PostgresFixture  _pg;
     private readonly ForumTestFactory _factory;
@@ -28,6 +28,11 @@ public class ReadEndpointsTests
         _pg = pg;
         _factory = new ForumTestFactory(pg.ConnectionString);
         _client = _factory.CreateClient();
+    }
+
+    public void Dispose() 
+    {
+        _factory.Dispose();
     }
 
     [Fact]
