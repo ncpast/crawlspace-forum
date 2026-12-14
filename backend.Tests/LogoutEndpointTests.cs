@@ -9,12 +9,15 @@ using Xunit;
 
 namespace Backend.Tests;
 
-public class LogoutEndpointTests
+[Collection("Postgres")]
+public class LogoutEndpointTests(PostgresFixture pg)
 {
+    private readonly PostgresFixture _pg = pg;
+    
     [Fact]
     public async Task Logout_ValidSession_RevokesSession()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
 
         using var client = factory.CreateClient(
             new WebApplicationFactoryClientOptions
@@ -54,7 +57,7 @@ public class LogoutEndpointTests
     [Fact]
     public async Task Logout_WithoutSession_Returns204()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var client = factory.CreateClient();
 
         var response = await client.PostAsync("/auth/logout", null);

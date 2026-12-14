@@ -10,12 +10,15 @@ using Xunit;
 
 namespace Backend.Tests;
 
-public class SignupEndpointTests
+[Collection("Postgres")]
+public class SignupEndpointTests(PostgresFixture pg)
 {
+    private readonly PostgresFixture _pg = pg;
+    
     [Fact]
     public async Task Signup_ValidInput_CreatesAccountAndSession()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
 
         using var client = factory.CreateClient(
             new WebApplicationFactoryClientOptions
@@ -77,7 +80,7 @@ public class SignupEndpointTests
     [InlineData("")]
     public async Task Signup_InvalidUsername_Returns400(string username)
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var client = factory.CreateClient();
 
         var response = await client.PostAsJsonAsync(
@@ -91,7 +94,7 @@ public class SignupEndpointTests
     [Fact]
     public async Task Signup_ShortPassword_Returns400()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var client = factory.CreateClient();
 
         var response = await client.PostAsJsonAsync(
@@ -105,7 +108,7 @@ public class SignupEndpointTests
     [Fact]
     public async Task Signup_TooLongPassword_Returns400()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var client = factory.CreateClient();
 
         var config = factory.Services.GetRequiredService<IConfiguration>();
@@ -123,7 +126,7 @@ public class SignupEndpointTests
     [Fact]
     public async Task Password_Boundary()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var client = factory.CreateClient();
         
         var config = factory.Services.GetRequiredService<IConfiguration>();
@@ -140,7 +143,7 @@ public class SignupEndpointTests
     [Fact]
     public async Task Signup_DuplicateUsername_Returns409()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var client = factory.CreateClient(
             new WebApplicationFactoryClientOptions
             {

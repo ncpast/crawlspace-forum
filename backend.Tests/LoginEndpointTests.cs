@@ -12,8 +12,11 @@ using Xunit;
 
 namespace Backend.Tests;
 
-public class LoginEndpointTests
+[Collection("Postgres")]
+public class LoginEndpointTests(PostgresFixture pg)
 {
+    private readonly PostgresFixture _pg = pg;
+
     private static async Task CreateTestAccountAsync(
         ForumTestFactory factory,
         string username = "Tester123",
@@ -39,7 +42,7 @@ public class LoginEndpointTests
     [Fact]
     public async Task Login_ValidCredentials_Returns200AndCreatesSession()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
 
         await CreateTestAccountAsync(factory);
 
@@ -85,7 +88,7 @@ public class LoginEndpointTests
     [Fact]
     public async Task Login_UsernameIsCaseInsensitive()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
 
         await CreateTestAccountAsync(factory);
 
@@ -102,7 +105,7 @@ public class LoginEndpointTests
     [Fact]
     public async Task Login_InvalidCredentials_ReturnSameGenericError()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
 
         await CreateTestAccountAsync(factory);
 
@@ -135,7 +138,7 @@ public class LoginEndpointTests
     [Fact]
     public async Task Login_DeletedAccount_Returns401()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
 
         await CreateTestAccountAsync(factory);
 
@@ -169,7 +172,7 @@ public class LoginEndpointTests
         string? username,
         string? password)
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var client = factory.CreateClient();
 
         var response = await client.PostAsJsonAsync(
@@ -183,7 +186,7 @@ public class LoginEndpointTests
     [Fact]
     public async Task Login_TooLongPassword_Returns401()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
 
         var config = factory.Services.GetRequiredService<IConfiguration>();
         var maxPasswordLen = config.GetValue<int>("SizeConstraints:Passwords:max", 128);

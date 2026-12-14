@@ -10,12 +10,15 @@ using Xunit;
 
 namespace Backend.Tests;
 
-public class RecoveryEndpointTests
+[Collection("Postgres")]
+public class RecoveryEndpointTests(PostgresFixture pg)
 {
+    private readonly PostgresFixture _pg = pg;
+    
     [Fact]
     public async Task Recover_ValidCode_ChangesPasswordAndRevokesSessions()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
 
         using var client = factory.CreateClient(
             new WebApplicationFactoryClientOptions
@@ -100,7 +103,7 @@ public class RecoveryEndpointTests
     [Fact]
     public async Task Recover_OldRecoveryCode_CannotBeReused()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var client = factory.CreateClient();
 
         var signupResponse = await client.PostAsJsonAsync(
@@ -145,7 +148,7 @@ public class RecoveryEndpointTests
     [Fact]
     public async Task Recover_InvalidCredentials_ReturnSameGenericError()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var client = factory.CreateClient();
 
         var signupResponse = await client.PostAsJsonAsync(
@@ -190,7 +193,7 @@ public class RecoveryEndpointTests
     public async Task Recover_InvalidNewPassword_Returns400(
         string? newPassword)
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var client = factory.CreateClient();
 
         var response = await client.PostAsJsonAsync(
@@ -208,7 +211,7 @@ public class RecoveryEndpointTests
     [Fact]
     public async Task Recover_TooLongNewPassword_Returns400()
     {
-        using var factory = new ForumTestFactory();
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var client = factory.CreateClient();
 
         var config = factory.Services.GetRequiredService<IConfiguration>();
