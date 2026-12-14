@@ -30,3 +30,13 @@ public record ThreadResponse(
     DateTime BumpedAt,
     IReadOnlyList<ReplyResponse> Replies
 );
+
+public record AuthResponse(string Username, string Role);
+
+public record RecoveryCodeResponse(string RecoveryCode);
+
+public record SignupResponse(
+    string Username,
+    string Role,
+    string RecoveryCode
+);

@@ -125,6 +125,43 @@ dotnet ef migrations add WhatYouChanged
 
 Commit the new files in `backend/Migrations/`. The database updates itself when the backend starts.
 
+## Backups
+
+The server automatically keeps the last 7 backups of the database in `/opt/crawlspace/backups`. A backup is made when the backup container starts, and then every day at 02:00 UTC. If something goes wrong, you can roll back instead of losing data.
+
+### Check that it works
+
+```
+docker compose -p crawlspace-forum logs backup # shows "Next backup in ... seconds"
+ls -lh /opt/crawlspace/backups # newest file should be from last night, and not 0 bytes
+```
+
+### Test a backup
+
+This loads a backup into a throwaway database. Live is not touched.
+
+```
+docker run -d --name restore-test -e POSTGRES_USER=forum -e POSTGRES_PASSWORD=test -e POSTGRES_DB=forum postgres:17
+sleep 10
+docker exec -i restore-test psql -U forum -d forum -v ON_ERROR_STOP=1 < /opt/crawlspace/backups/FILE.sql
+docker exec restore-test psql -U forum -d forum -c 'select count(*) from "Posts";'
+docker rm -f restore-test
+```
+
+The post count should match the live site.
+
+### Restore live from a backup
+
+This **replaces** all current data. Test the backup first (see above).
+
+```
+docker stop crawlspace-forum-backend-1 # no writes while restoring
+docker exec crawlspace-forum-db-1 dropdb -U forum forum # delete the current database
+docker exec crawlspace-forum-db-1 createdb -U forum forum # create an empty one
+docker exec -i crawlspace-forum-db-1 psql -U forum -d forum -v ON_ERROR_STOP=1 < /opt/crawlspace/backups/FILE.sql
+docker start crawlspace-forum-backend-1
+```
+
 ## Problems
 
 | Problem | Fix |

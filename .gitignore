@@ -2,6 +2,7 @@
 .vs
 bin/
 obj/
+backups/
 
 # IDE / OS
 .idea/
@@ -9,6 +10,7 @@ obj/
 *.suo
 .DS_Store
 *.swp
+.vscode
 
 # .NET test output
 TestResults/
