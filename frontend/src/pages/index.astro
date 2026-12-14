@@ -41,7 +41,7 @@ if (rateLimited) Astro.response.status = 429;
         </div>
     ) : (
         <>
-            <section class="board-grid">
+            <section class="board-grid three">
                 {boards.map((board, i) => (
                     <a class="board-card" href={`/${board.slug}/`}>
                         <div class="board-top">
@@ -54,7 +54,7 @@ if (rateLimited) Astro.response.status = 429;
 
                         <div class="board-foot">
                             <span>{pluralize((threadsByBoard[i] ?? []).length, "thread" , "threads")} · last bump {relTime(threadsByBoard[i]?.[0]?.bumpedAt, now)}</span>
-                            <span class="board-open">open board →</span>
+                            <span class="board-open">open →</span>
                         </div>
                     </a>
                 ))}
@@ -70,17 +70,13 @@ if (rateLimited) Astro.response.status = 429;
                     <div class="bump-empty">No threads yet.</div>
                 ) : (
                     latestBumps.map((item) => (
-                        <a href={`/${item.board.slug}/thread/${item.thread.publicId}`} class="thread-card">
-                            <h3><span style="color: var(--accent); font-family: var(--font-mono)">/{item.board.slug}/</span>{item.thread.title}</h3>
-
-                            <div class="thread-meta">
-                                <span>by {item.thread.author}</span>
-                                <span>{pluralize(item.thread.replyCount, "reply" , "replies")}</span>
-                                <span>Bumped {relTime(item.thread.bumpedAt, now)}</span>
-                            </div>
+                        <a class="bump-row" href={`/${item.board.slug}/thread/${item.thread.publicId}`}>
+                            <span class="b">/{item.board.slug}/</span>
+                            <span class="t">{item.thread.title}</span>
+                            <span class="m">{pluralize(item.thread.replyCount, "reply" , "replies")} · {relTime(item.thread.bumpedAt, now)}</span>
                         </a>
                     ))
-                )} 
+                )}
             </div>
         </>
     )}

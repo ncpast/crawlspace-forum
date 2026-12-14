@@ -32,6 +32,29 @@ function parseContent(text: string, owner_id: number) {
     if (last < text.length) parts.push({ text: text.slice(last) });
     return parts;
 }
+
+// ---- display-only helpers ----
+const VISIBLE = 3; // how many replies are shown before "Show N more replies…"
+const hiddenCount = Math.max(0, (thread?.replies.length ?? 0) - VISIBLE);
+
+const createdOf = (x: unknown) => (x as { createdAt?: string }).createdAt;
+
+function fullDate(iso?: string) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(+d)) return "";
+    return d.toLocaleString("en-GB", {
+        day: "numeric", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", timeZone: "UTC",
+    });
+}
+
+function shortTime(iso?: string) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(+d)) return "";
+    return d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+}
 ---
 
 <BaseLayout
@@ -51,22 +74,36 @@ function parseContent(text: string, owner_id: number) {
         </div>
     ) : thread ? (
         <>
+            <div class="crumb"><a href={`/${board}/`}>/{board}/</a> → thread</div>
+
             <article>
+                <h1>{thread.title} <span class="id">#{thread.id}</span></h1>
+
                 <div class="op" id="op">
-                    <h1>{thread.title} <span class="id">#{thread.id}</span></h1>
-                    <p style="font-size: 120%;"><b>{thread.author}</b></p>
-                    <p>{parseContent(thread.content, 0).map((p) => p.ref ? <a class="reply-ref" href={`#reply-${p.ref}`}>{p.text}</a> : p.text)}</p>
+                    <div class="post-head op-head">
+                        <span class={`author${thread.author === "Anonymous" ? " anon" : ""}`}>{thread.author}</span>
+                        {fullDate(createdOf(thread)) && <time>{fullDate(createdOf(thread))}</time>}
+                    </div>
+                    <p class="op-body">{parseContent(thread.content, 0).map((p) => p.ref ? <a class="reply-ref" href={`#reply-${p.ref}`}>{p.text}</a> : p.text)}</p>
                 </div>
-                {thread.replies.map((r) => (
-                    <div class="reply" id={`reply-${r.id}`}>
-                        <p>
-                            <a class="reply-num" href={`#reply-${r.id}`}><span class="id">#{r.id}</span></a>
-                            <b>{r.author}</b>
+
+                {thread.replies.map((r, i) => (
+                    <div class="reply" id={`reply-${r.id}`} hidden={i >= VISIBLE}>
+                        <div class="post-head">
+                            <a class="reply-num" href={`#reply-${r.id}`}>#{r.id}</a>
+                            <span class={`author${r.author === "Anonymous" ? " anon" : ""}`}>{r.author}</span>
+                            {shortTime(createdOf(r)) && <time>{shortTime(createdOf(r))}</time>}
                             <button type="button" class="reply-btn" data-reply-to={r.id}>Reply</button>
-                        </p>
-                        <p>{parseContent(r.content, r.id).map((p) => p.ref ? <a class="reply-ref" href={`#reply-${p.ref}`}>{p.text}</a> : p.text)}</p>
+                        </div>
+                        <p class="reply-body">{parseContent(r.content, r.id).map((p) => p.ref ? <a class="reply-ref" href={`#reply-${p.ref}`}>{p.text}</a> : p.text)}</p>
                     </div>
                 ))}
+
+                {hiddenCount > 0 && (
+                    <button type="button" class="show-more" id="showMore">
+                        Show {hiddenCount} more {hiddenCount === 1 ? "reply" : "replies"}…
+                    </button>
+                )}
             </article>
 
             <div id="reply-form" style="margin-top: 20px;">
@@ -93,5 +130,37 @@ function parseContent(text: string, owner_id: number) {
             new CustomEvent("reply-to", { detail: { id: btn.dataset.replyTo } })
         );
         document.getElementById("reply-form")?.scrollIntoView({ behavior: "smooth" });
+    });
+</script>
+
+<script>
+    function expandReplies() {
+        document.querySelectorAll<HTMLElement>(".reply[hidden]").forEach((r) => (r.hidden = false));
+        document.getElementById("showMore")?.remove();
+    }
+
+    function revealFromHash() {
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (!id) return;
+        const target = document.getElementById(id);
+        if (target?.hidden) {
+            expandReplies();
+            target.scrollIntoView();
+        }
+    }
+
+    document.addEventListener("astro:page-load", revealFromHash);
+
+    document.addEventListener("click", (e) => {
+        const el = e.target as HTMLElement;
+        if (el.closest("#showMore")) {
+            expandReplies();
+            return;
+        }
+        const a = el.closest<HTMLAnchorElement>('a[href^="#reply-"]');
+        if (a) {
+            const target = document.getElementById(a.getAttribute("href")!.slice(1));
+            if (target?.hidden) expandReplies();
+        }
     });
 </script>

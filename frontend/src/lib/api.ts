@@ -1,6 +1,6 @@
 import type { ApiResult } from "./types";
 
-export const RATE_LIMIT_MESSAGE = "Too many requests, try again in a minute.";
+export const RATE_LIMIT_MESSAGE = "You are posting too fast. Chill.";
 
 export class RateLimitError extends Error {
     constructor() {
@@ -50,11 +50,10 @@ export async function apiPost<T>(
     return { ok: false, error: "This board or thread no longer exists." };
   }
   if (res.status === 429) {
-    return { ok: false, error: "You are posting too fast. Chill." };
+      return { ok: false, error: RATE_LIMIT_MESSAGE };
   }
 
   return { ok: false, error: "Something went wrong. Try again." };
 }
 
 export const getHealth = () => apiGet<{ status: string }>("/health");
-
