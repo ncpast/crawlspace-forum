@@ -111,7 +111,7 @@ public static class AuthEndpoints
             account.Role.ToString(),
             recoveryCode
         ));
-    });
+    }).RequireRateLimiting("signup");
 
     app.MapPost("/auth/login", async (
         LoginRequest request,
@@ -173,7 +173,7 @@ public static class AuthEndpoints
             account.Username,
             account.Role.ToString()
         ));
-    });
+    }).RequireRateLimiting("login");
 
     app.MapPost("/auth/logout", async (
         HttpContext context,
@@ -268,7 +268,7 @@ public static class AuthEndpoints
         await db.SaveChangesAsync(cancellationToken);
         
         return Results.Ok(new RecoveryCodeResponse(newRecoveryCode));
-    });
+    }).RequireRateLimiting("recover");
 
     }
 
