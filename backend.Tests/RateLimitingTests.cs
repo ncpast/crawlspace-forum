@@ -7,12 +7,20 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Backend.Tests;
 
+[Collection("Postgres")]
 public class RateLimitingTests
 {
+    private readonly PostgresFixture _pg;
+
+    public RateLimitingTests(PostgresFixture pg)
+    {
+        _pg = pg;
+    }
+
     [Fact]
     public async Task CreatePost_ExceedingLimit_Returns429()
     {
-        using var factory = new ForumTestFactory(useRealRateLimits: true);
+        using var factory = new ForumTestFactory(_pg.ConnectionString, useRealRateLimits: true);
         using var client = factory.CreateClient();
 
         for (int i = 0; i < 3; i++)
@@ -49,7 +57,7 @@ public class RateLimitingTests
     [Fact]
     public async Task DifferentIPs_HaveIndependentRateLimits()
     {
-        using var baseFactory = new ForumTestFactory(useRealRateLimits: true);
+        using var baseFactory = new ForumTestFactory(_pg.ConnectionString, useRealRateLimits: true);
 
         using var factory = baseFactory.WithWebHostBuilder(builder =>
         {
@@ -122,7 +130,7 @@ public class RateLimitingTests
     [Fact]
     public async Task UntrustedForwardedHeader_DoesNotBypassRateLimit()
     {
-        using var baseFactory = new ForumTestFactory(useRealRateLimits: true);
+        using var baseFactory = new ForumTestFactory(_pg.ConnectionString, useRealRateLimits: true);
 
         using var factory = baseFactory.WithWebHostBuilder(builder =>
         {

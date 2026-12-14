@@ -10,6 +10,7 @@ backups/
 *.suo
 .DS_Store
 *.swp
+.vscode
 
 # .NET test output
 TestResults/
