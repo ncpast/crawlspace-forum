@@ -8,14 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Backend.Tests;
 
 [Collection("Postgres")]
-public class RateLimitingTests
+public class RateLimitingTests(PostgresFixture pg)
 {
-    private readonly PostgresFixture _pg;
-
-    public RateLimitingTests(PostgresFixture pg)
-    {
-        _pg = pg;
-    }
+    private readonly PostgresFixture _pg = pg;
 
     [Fact]
     public async Task CreatePost_ExceedingLimit_Returns429()
@@ -45,6 +40,107 @@ public class RateLimitingTests
                 title = "Test",
                 content = "Test content",
                 author = "Tester"
+            }
+        );
+
+        Assert.Equal(
+            HttpStatusCode.TooManyRequests,
+            rejectedResponse.StatusCode
+        );
+    }
+
+    [Fact]
+    public async Task Signup_ExceedingLimit_Returns429()
+    {
+        using var factory = new ForumTestFactory(_pg.ConnectionString, useRealRateLimits: true);
+        using var client = factory.CreateClient();
+
+        for (int i = 0; i < 3; i++)
+        {
+            var response = await client.PostAsJsonAsync(
+                "/auth/signup",
+                new
+                {
+                    Username = "ab" // Short usernames because server returns 400 fast
+                }
+            );
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        var rejectedResponse = await client.PostAsJsonAsync(
+            "/auth/signup",
+            new
+            {
+                Username = "ab"
+            }
+        );
+
+        Assert.Equal(
+            HttpStatusCode.TooManyRequests,
+            rejectedResponse.StatusCode
+        );
+    }
+
+    [Fact]
+    public async Task Login_ExceedingLimit_Returns429()
+    {
+        using var factory = new ForumTestFactory(_pg.ConnectionString, useRealRateLimits: true);
+        using var client = factory.CreateClient();
+
+        // Here 400 comes from missing password (same in recover)
+
+        for (int i = 0; i < 10; i++)
+        {
+            var response = await client.PostAsJsonAsync(
+                "/auth/login",
+                new
+                {
+                    Username = "ab"
+                }
+            );
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        var rejectedResponse = await client.PostAsJsonAsync(
+            "/auth/login",
+            new
+            {
+                Username = "ab"
+            }
+        );
+
+        Assert.Equal(
+            HttpStatusCode.TooManyRequests,
+            rejectedResponse.StatusCode
+        );
+    }
+
+    [Fact]
+    public async Task Recover_ExceedingLimit_Returns429()
+    {
+        using var factory = new ForumTestFactory(_pg.ConnectionString, useRealRateLimits: true);
+        using var client = factory.CreateClient();
+
+        for (int i = 0; i < 5; i++)
+        {
+            var response = await client.PostAsJsonAsync(
+                "/auth/recover",
+                new
+                {
+                    Username = "ab" 
+                }
+            );
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        var rejectedResponse = await client.PostAsJsonAsync(
+            "/auth/recover",
+            new
+            {
+                Username = "ab"
             }
         );
 

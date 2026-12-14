@@ -3,6 +3,7 @@ using Backend.Data;
 using Backend.Dtos;
 using Backend.Models;
 using Backend.Services;
+using Backend.Endpoints;
 using System.Net;
 using Backend.Extensions;
 using Microsoft.EntityFrameworkCore;
@@ -321,6 +322,8 @@ app.MapGet("/auth/me", async (
         Role = account.Role.ToString()
     });
 }).RequireRateLimiting("read");
+
+app.MapAuthEndpoints();
 
 app.Run();
 
