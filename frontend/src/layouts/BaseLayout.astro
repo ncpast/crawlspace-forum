@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from "astro:transitions";
 
+import AccountTab from "../components/AccountTab";
 import "../styles/global.css";
 import { getBoards } from "../lib/boards";
 import type { Board } from "../lib/types";
@@ -82,16 +83,18 @@ const showGate = path.replace(/\/$/, "") !== "/rules";
                         <p>be civil. nothing illegal. no spam. posts can't be deleted yet.</p>
                     </footer>
                 </div>
+
+                <AccountTab client:load transition:persist />
             </aside>
             )}
 
             <div class="content">
                 <main class="container">
                     <slot />
-                </main>      
+                </main>
             </div>
         </div>
-        
+
         {showGate && (
             <dialog id="rules-gate" data-version={rules.lastChange} aria-labelledby="rules-gate-title">
                 <h2 id="rules-gate-title">Before you may enter</h2>
@@ -106,7 +109,7 @@ const showGate = path.replace(/\/$/, "") !== "/rules";
                 </div>
             </dialog>
         )}
-        
+
         <script>
             document.addEventListener("astro:before-preparation", () => {
                 document.getElementById("loading")?.classList.add("show");
@@ -139,7 +142,7 @@ const showGate = path.replace(/\/$/, "") !== "/rules";
                         return;
                     }
                 } catch {}
-                
+
                 dialog.querySelector("#rules-gate-accept")?.addEventListener("click", () => {
                     try {
                         localStorage.setItem(KEY, version);

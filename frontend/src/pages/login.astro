@@ -1,0 +1,18 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LoginForm from "../components/LoginForm.tsx";
+---
+
+<BaseLayout title="crawlspace - log in">
+    <div class="page-heading">
+        <h1>Log in</h1>
+        <p>welcome back.</p>
+    </div>
+
+    <div class="auth-wrap">
+        <LoginForm client:load />
+        <p class="auth-alt">
+            No account? <a href="/signup">Sign up</a> · Lost your password? <a href="/recover">Recover</a>
+        </p>
+    </div>
+</BaseLayout>
