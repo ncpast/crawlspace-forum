@@ -15,3 +15,23 @@ export function validateReply(content: string, author: string): string | null {
     if (author.length > LIMITS.author) return `Name must be at most ${LIMITS.author} characters.`;
     return null;
 }
+
+export function validateSignup(username: string, password: string): string | null {
+    if (!username) return "Username is required.";
+    if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) return "Username must be 3-30 characters and contain only letters, digits or underscores.";
+    if (password.length < LIMITS.passwordMin) return `Password must be at least ${LIMITS.passwordMin} characters.`;
+    if (password.length > LIMITS.passwordMax) return `I respect your security concerns, but let's be sane. Max ${LIMITS.passwordMax} characters.`;
+    return null;
+}
+
+export function validateRecover(username: string, recoveryCode: string, password: string): string | null {
+    if (!username || !recoveryCode || !password) return "All fields must be filled.";
+    if (password.length < LIMITS.passwordMin) return `Password must be at least ${LIMITS.passwordMin} characters.`;
+    if (password.length > LIMITS.passwordMax) return `I respect your security concerns, but let's be sane. Max ${LIMITS.passwordMax} characters.`;
+    return null;
+}
+
+export function validateLogin(username: string, password: string): string | null {
+    if (!username || !password) return "All fields must be filled.";
+    return null;
+}

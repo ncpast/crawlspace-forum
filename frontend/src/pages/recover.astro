@@ -1,0 +1,16 @@
+﻿---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import RecoverForm from "../components/RecoverForm";
+---
+
+<BaseLayout title="crawlspace - recover account">
+    <div class="page-heading">
+        <h1>Recover</h1>
+        <p>use your recovery code to set a new password.</p>
+    </div>
+
+    <div class="auth-wrap">
+        <RecoverForm client:load />
+        <p class="auth-alt"><a href="/login">← Back to log in</a></p>
+    </div>
+</BaseLayout>

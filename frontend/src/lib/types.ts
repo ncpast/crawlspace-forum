@@ -39,3 +39,16 @@ export interface Thread extends Omit<PostSummary, "replyCount"> {
 }
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
+
+export interface User {
+  username: string;
+  role: "User" | "Mod" | "Admin";
+}
+
+export interface SignupResult extends User {
+  recoveryCode: string;
+}
+
+export interface RecoveryResult {
+  recoveryCode: string;
+}

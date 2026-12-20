@@ -15,7 +15,7 @@ const BASE = import.meta.env.SSR
 
 export async function apiGet<T>(path: string): Promise<T | null> {
   const res = await fetch(`${BASE}${path}`);
-  if (res.status === 404) return null;
+  if (res.status === 404 || res.status === 401) return null;
   if (res.status === 429) throw new RateLimitError();
   if (!res.ok) throw new Error(`API ${res.status} on ${path}`);
   return res.json() as Promise<T>;
@@ -37,11 +37,14 @@ export async function apiPost<T>(
   }
 
   if (res.ok) {
+    if (res.status === 204) {
+      return {ok: true, data: undefined as T};
+    }
     const created = (await res.json()) as T;
     return { ok: true, data: created };
   }
 
-  if (res.status === 400) {
+  if (res.status === 400 || res.status === 401 || res.status === 409) {
     const body = await res.json().catch(() => null);
     return { ok: false, error: body?.message ?? "Invalid input." };
   }

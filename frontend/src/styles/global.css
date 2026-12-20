@@ -794,7 +794,281 @@ article {
 :root[data-theme="dark"] .theme-toggle .icon-moon {
     display: none;
 }
+/* ---------- Buttons, avatar, badges ---------- */
 
+.btn {
+    display: inline-block;
+    padding: 8px 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    cursor: pointer;
+    font-size: 14px;
+}
+
+    .btn.ghost {
+        background: transparent;
+        border-color: var(--border);
+        color: var(--text);
+    }
+
+        .btn.ghost:hover {
+            background: var(--bg);
+        }
+
+    .btn.sm {
+        padding: 4px 12px;
+        font-size: 13px;
+    }
+
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    font-size: 17px;
+    user-select: none;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.badge-admin {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.badge-mod {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--border-strong);
+}
+
+/* ---------- Account tab (bottom of sidebar) ---------- */
+
+.account-tab {
+    position: relative;
+    margin-top: 18px;
+}
+
+.account-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+    .account-btn:hover {
+        border-color: var(--border-strong);
+        box-shadow: 0 6px 18px var(--shadow);
+    }
+
+    .account-btn .who {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.3;
+    }
+
+    .account-btn .name {
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .account-btn .sub {
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+
+    .account-btn .chev {
+        margin-left: auto;
+        color: var(--text-muted);
+    }
+
+/* opens upward: the sidebar is 100vh tall and would clip a downward menu */
+.account-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 8px);
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 14px 34px var(--shadow);
+}
+
+    .account-menu a,
+    .account-menu button {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 9px;
+        background: none;
+        color: inherit;
+        font-size: 14px;
+        text-align: left;
+        cursor: pointer;
+    }
+
+        .account-menu a:hover,
+        .account-menu button:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+.login-box {
+    margin-top: 18px;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+    .login-box p {
+        margin: 0 0 10px;
+    }
+
+.login-btns {
+    display: flex;
+    gap: 8px;
+}
+
+/* ---------- Auth pages ---------- */
+
+.auth-wrap {
+    max-width: 440px;
+}
+
+.auth-alt {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+    .auth-alt a {
+        color: var(--accent);
+    }
+
+        .auth-alt a:hover {
+            text-decoration: underline;
+        }
+
+.pw-wrap {
+    position: relative;
+    display: flex;
+}
+
+.post-form .pw-wrap input {
+    flex: 1;
+    padding-right: 64px;
+}
+
+.post-form .pw-wrap .pw-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    align-self: auto;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--accent);
+    font-size: 12px;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+    .check a {
+        color: var(--accent);
+    }
+
+        .check a:hover {
+            text-decoration: underline;
+        }
+
+.post-form .check input {
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    accent-color: var(--accent);
+}
+
+/* ---------- Recovery code notice ---------- */
+
+.recovery-code {
+    padding: 14px 16px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 20px;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.recovery-warning {
+    margin: 0;
+    padding: 10px 14px;
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent-soft);
+    font-size: 14px;
+}
+
+.recovery-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.post-form .recovery-actions button {
+    align-self: auto;
+}
+
+.post-form .copy-btn {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1100px) {

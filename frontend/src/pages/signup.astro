@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SignupForm from "../components/SignupForm";
+---
+
+<BaseLayout title="crawlspace - sign up">
+    <div class="page-heading">
+        <h1>Sign up</h1>
+        <p>create an account to post under your name.</p>
+    </div>
+
+    <div class="auth-wrap">
+        <SignupForm client:load />
+        <p class="auth-alt">Already have an account? <a href="/login">Log in</a></p>
+    </div>
+</BaseLayout>
