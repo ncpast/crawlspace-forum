@@ -1,7 +1,9 @@
 import { useState } from "react";
 
 const WARNING =
-    "This is your recovery code. It is shown only once and we can't show it again. Save it somewhere safe now.";
+    "Save this code. It is the only way to reset your password, and we can't show it again.";
+
+const COPY_LABEL = { idle: "Copy", copied: "Copied", failed: "Copy failed" };
 
 interface Props {
     code: string;
@@ -10,15 +12,15 @@ interface Props {
 }
 
 export default function RecoveryCodeNotice({ code, continueHref, title = "Your recovery code" }: Props) {
-    const [copied, setCopied] = useState(false);
+    const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
 
     async function copy() {
         try {
             await navigator.clipboard.writeText(code);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+            setStatus("copied");
+            setTimeout(() => setStatus("idle"), 2000);
         } catch {
-            setCopied(false); 
+            setStatus("failed");
         }
     }
 
@@ -27,9 +29,12 @@ export default function RecoveryCodeNotice({ code, continueHref, title = "Your r
             <h3>{title}</h3>
             <div className="recovery-code">{code}</div>
             <p className="recovery-warning">{WARNING}</p>
+            {status === "failed" && (
+                <p className="form-error">Couldn't copy automatically. Click the code to select it and copy it yourself.</p>
+            )}
             <div className="recovery-actions">
                 <button type="button" className="copy-btn" onClick={copy}>
-                    {copied ? "Copied" : "Copy"}
+                    {COPY_LABEL[status]}
                 </button>
                 <button type="button" onClick={() => window.location.assign(continueHref)}>
                     Continue

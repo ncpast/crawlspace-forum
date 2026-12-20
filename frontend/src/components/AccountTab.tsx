@@ -35,7 +35,11 @@ export default function AccountTab() {
     }, [open]);
 
     async function handleLogout() {
-        await logout();
+        const res = await logout();
+        if (!res.ok) {
+            alert(res.error);
+            return;
+        }
         window.location.reload();
     }
 
@@ -59,7 +63,7 @@ export default function AccountTab() {
         <div className="account-tab" ref={ref}>
             {open && (
                 <div className="account-menu" role="menu">
-                    {isStaff && <a href="/mod" role="menuitem">Mod panel</a>}
+                    {isStaff && <a href="#" role="menuitem">Mod panel (WIP)</a>}
                     <button type="button" role="menuitem" onClick={handleLogout}>Log out</button>
                 </div>
             )}
