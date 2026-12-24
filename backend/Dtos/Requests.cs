@@ -1,8 +1,17 @@
 namespace Backend.Dtos;
 
-public record CreatePostRequest(string Title, string Content, string? Author);
+public record CreatePostRequest(
+    string Title,
+    string Content,
+    string? Author,
+    string? DeletePassword = null
+);
 
-public record CreateReplyRequest(string Content, string? Author);
+public record CreateReplyRequest(
+    string Content,
+    string? Author,
+    string? DeletePassword = null
+);
 
 public record SignupRequest(string? Username, string? Password);
 

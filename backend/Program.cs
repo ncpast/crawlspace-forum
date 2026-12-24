@@ -38,7 +38,17 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     }
 });
 
-builder.Services.AddScoped<IPasswordHasher<Account>, PasswordHasher<Account>>();
+builder.Services.AddScoped<
+    IPasswordHasher<Account>,
+    PasswordHasher<Account>>();
+
+builder.Services.AddScoped<
+    IPasswordHasher<Post>,
+    PasswordHasher<Post>>();
+
+builder.Services.AddScoped<
+    IPasswordHasher<Reply>,
+    PasswordHasher<Reply>>();
 
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddScoped<SessionService>();
@@ -145,7 +155,11 @@ app.MapGet("/boards/{board}/posts/{publicId}", async (string board, string publi
     return Results.Ok(thread);
 }).RequireRateLimiting("read");
 
-app.MapPost("/boards/{board}/posts", async (string board, CreatePostRequest req, AppDbContext db) =>
+app.MapPost("/boards/{board}/posts", async (
+    string board,
+    CreatePostRequest req,
+    AppDbContext db,
+    IPasswordHasher<Post> passwordHasher) =>
 {
     var boardEntity = await db.Boards
         .FirstOrDefaultAsync(b => b.Slug == board);
@@ -170,6 +184,22 @@ app.MapPost("/boards/{board}/posts", async (string board, CreatePostRequest req,
         return Results.BadRequest(new { message = "Title cannot exceed 100 characters." });
     }
 
+    if (string.IsNullOrEmpty(req.DeletePassword))
+    {
+        return Results.BadRequest(new
+        {
+            message = "Delete password is required."
+        });
+    }
+
+    if (req.DeletePassword.Length > 100)
+    {
+        return Results.BadRequest(new
+        {
+            message = "Delete password cannot exceed 100 characters."
+        });
+    }
+
     var content = req.Content?.Trim();
     if (string.IsNullOrWhiteSpace(content))
     {
@@ -188,6 +218,7 @@ app.MapPost("/boards/{board}/posts", async (string board, CreatePostRequest req,
 
     var now = DateTime.UtcNow;
     var tempPublicId = Guid.NewGuid().ToString("N");
+
     var post = new Post
     {
         BoardId = boardEntity.Id,
@@ -198,6 +229,12 @@ app.MapPost("/boards/{board}/posts", async (string board, CreatePostRequest req,
         BumpedAt = now,
         PublicId = tempPublicId
     };
+
+    // Hash the deletion password before saving the post
+    post.DeletePasswordHash = passwordHasher.HashPassword(
+        post,
+        req.DeletePassword!
+    );
 
     if (db.Database.IsRelational())
     {
@@ -233,7 +270,13 @@ app.MapPost("/boards/{board}/posts", async (string board, CreatePostRequest req,
 })
 .RequireRateLimiting("create-post");
 
-app.MapPost("/boards/{board}/posts/{publicId}/replies", async (string board, string publicId, CreateReplyRequest req, AppDbContext db) =>
+app.MapPost("/boards/{board}/posts/{publicId}/replies",
+    async (
+        string board,
+        string publicId,
+        CreateReplyRequest req,
+        AppDbContext db,
+        IPasswordHasher<Reply> passwordHasher) =>
 {
     var boardEntity = await db.Boards
         .FirstOrDefaultAsync(b => b.Slug == board);
@@ -266,6 +309,22 @@ app.MapPost("/boards/{board}/posts/{publicId}/replies", async (string board, str
         return Results.BadRequest(new { message = "Content cannot exceed 5000 characters." });
     }
 
+    if (string.IsNullOrEmpty(req.DeletePassword))
+    {
+        return Results.BadRequest(new
+        {
+            message = "Delete password is required."
+        });
+    }
+
+    if (req.DeletePassword.Length > 100)
+    {
+        return Results.BadRequest(new
+        {
+            message = "Delete password cannot exceed 100 characters."
+        });
+    }
+
     var author = string.IsNullOrWhiteSpace(req.Author) ? "Anonymous" : req.Author.Trim();
     if (author.Length > 30)
     {
@@ -282,6 +341,11 @@ app.MapPost("/boards/{board}/posts/{publicId}/replies", async (string board, str
         Author = author,
         CreatedAt = now
     };
+
+    reply.DeletePasswordHash = passwordHasher.HashPassword(
+        reply,
+        req.DeletePassword!
+    );
 
     if (db.Database.IsRelational())
     {

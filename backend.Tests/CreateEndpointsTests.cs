@@ -29,7 +29,7 @@ public class CreateEndpointsTests : IDisposable
     [Fact]
     public async Task CreatePost_ValidInput_Returns201_WithCorrectObject()
     {
-        var request = new CreatePostRequest("Hello World", "This is the content.", "Alice");
+        var request = new CreatePostRequest("Hello World", "This is the content.", "Alice", "test-password-123");
 
         var response = await _client.PostAsJsonAsync("/boards/tech/posts", request);
 
@@ -55,7 +55,7 @@ public class CreateEndpointsTests : IDisposable
     [InlineData("   ")]
     public async Task CreatePost_AuthorDefaultsToAnonymous_WhenOmittedOrWhitespace(string? author)
     {
-        var request = new CreatePostRequest("Anonymous Post Title", "Content text", author);
+        var request = new CreatePostRequest("Anonymous Post Title", "Content text", author, "test-password-123");
 
         var response = await _client.PostAsJsonAsync("/boards/tech/posts", request);
 
@@ -68,7 +68,7 @@ public class CreateEndpointsTests : IDisposable
     [Fact]
     public async Task CreatePost_AuthorIsTrimmed()
     {
-        var request = new CreatePostRequest("Trimmed Author", "Content text", "   CoolUser   ");
+        var request = new CreatePostRequest("Trimmed Author", "Content text", "   CoolUser   ", "test-password-123");
 
         var response = await _client.PostAsJsonAsync("/boards/tech/posts", request);
 
@@ -81,7 +81,7 @@ public class CreateEndpointsTests : IDisposable
     [Fact]
     public async Task CreatePost_UnknownBoard_Returns404()
     {
-        var request = new CreatePostRequest("Title", "Content", "Author");
+        var request = new CreatePostRequest("Title", "Content", "Author", "test-password-123");
 
         var response = await _client.PostAsJsonAsync("/boards/nonexistent-board/posts", request);
 
@@ -94,7 +94,7 @@ public class CreateEndpointsTests : IDisposable
     [InlineData("   ", "Content")]
     public async Task CreatePost_MissingOrEmptyTitle_Returns400(string? title, string content)
     {
-        var request = new CreatePostRequest(title!, content, "Author");
+        var request = new CreatePostRequest(title!, content, "Author", "test-password-123");
 
         var response = await _client.PostAsJsonAsync("/boards/tech/posts", request);
 
@@ -107,7 +107,7 @@ public class CreateEndpointsTests : IDisposable
     public async Task CreatePost_TitleExceeding100Chars_Returns400()
     {
         var longTitle = new string('a', 101);
-        var request = new CreatePostRequest(longTitle, "Content", "Author");
+        var request = new CreatePostRequest(longTitle, "Content", "Author", "test-password-123");
 
         var response = await _client.PostAsJsonAsync("/boards/tech/posts", request);
 
@@ -122,7 +122,7 @@ public class CreateEndpointsTests : IDisposable
     [InlineData("Title", "   ")]
     public async Task CreatePost_MissingOrEmptyContent_Returns400(string title, string? content)
     {
-        var request = new CreatePostRequest(title, content!, "Author");
+        var request = new CreatePostRequest(title, content!, "Author", "test-password-123");
 
         var response = await _client.PostAsJsonAsync("/boards/tech/posts", request);
 
@@ -135,7 +135,7 @@ public class CreateEndpointsTests : IDisposable
     public async Task CreatePost_ContentExceeding5000Chars_Returns400()
     {
         var longContent = new string('c', 5001);
-        var request = new CreatePostRequest("Valid Title", longContent, "Author");
+        var request = new CreatePostRequest("Valid Title", longContent, "Author", "test-password-123");
 
         var response = await _client.PostAsJsonAsync("/boards/tech/posts", request);
 
@@ -148,7 +148,7 @@ public class CreateEndpointsTests : IDisposable
     public async Task CreatePost_AuthorExceeding30Chars_Returns400()
     {
         var longAuthor = new string('u', 31);
-        var request = new CreatePostRequest("Valid Title", "Valid Content", longAuthor);
+        var request = new CreatePostRequest("Valid Title", "Valid Content", longAuthor, "test-password-123");
 
         var response = await _client.PostAsJsonAsync("/boards/tech/posts", request);
 
@@ -164,7 +164,7 @@ public class CreateEndpointsTests : IDisposable
         var client = factory.CreateClient();
 
         // Create older post
-        var older = await client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Older Post", "Older content", null));
+        var older = await client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Older Post", "Older content", null, "test-password-123"));
         Assert.Equal(HttpStatusCode.Created, older.StatusCode);
         var olderPost = await older.Content.ReadFromJsonAsync<PostResponse>();
 
@@ -172,7 +172,7 @@ public class CreateEndpointsTests : IDisposable
         await Task.Delay(10);
 
         // Create newer post
-        var newer = await client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Newer Post", "Newer content", null));
+        var newer = await client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Newer Post", "Newer content", null, "test-password-123"));
         Assert.Equal(HttpStatusCode.Created, newer.StatusCode);
         var newerPost = await newer.Content.ReadFromJsonAsync<PostResponse>();
 
@@ -187,11 +187,11 @@ public class CreateEndpointsTests : IDisposable
     [Fact]
     public async Task CreateReply_ValidInput_Returns201_WithCorrectObject()
     {
-        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Reply", "Content", "OP"));
+        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Reply", "Content", "OP", "test-password-123"));
         var post = await postRes.Content.ReadFromJsonAsync<PostResponse>();
         Assert.NotNull(post);
 
-        var replyRequest = new CreateReplyRequest("First reply!", "Replier");
+        var replyRequest = new CreateReplyRequest("First reply!", "Replier", "test-password-123");
         var response = await _client.PostAsJsonAsync($"/boards/tech/posts/{post.PublicId}/replies", replyRequest);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -209,11 +209,11 @@ public class CreateEndpointsTests : IDisposable
     [InlineData("   ")]
     public async Task CreateReply_AuthorDefaultsToAnonymous_WhenOmittedOrWhitespace(string? author)
     {
-        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Anon Reply", "Content", null));
+        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Anon Reply", "Content", null, "test-password-123"));
         var post = await postRes.Content.ReadFromJsonAsync<PostResponse>();
         Assert.NotNull(post);
 
-        var replyRequest = new CreateReplyRequest("Anon reply", author);
+        var replyRequest = new CreateReplyRequest("Anon reply", author, "test-password-123");
         var response = await _client.PostAsJsonAsync($"/boards/tech/posts/{post.PublicId}/replies", replyRequest);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -225,11 +225,11 @@ public class CreateEndpointsTests : IDisposable
     [Fact]
     public async Task CreateReply_AuthorIsTrimmed()
     {
-        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Trimmed Reply", "Content", null));
+        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Trimmed Reply", "Content", null, "test-password-123"));
         var post = await postRes.Content.ReadFromJsonAsync<PostResponse>();
         Assert.NotNull(post);
 
-        var replyRequest = new CreateReplyRequest("Trimmed author reply", "   SpacedAuthor   ");
+        var replyRequest = new CreateReplyRequest("Trimmed author reply", "   SpacedAuthor   ", "test-password-123");
         var response = await _client.PostAsJsonAsync($"/boards/tech/posts/{post.PublicId}/replies", replyRequest);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
@@ -244,11 +244,11 @@ public class CreateEndpointsTests : IDisposable
     [InlineData("   ")]
     public async Task CreateReply_MissingOrEmptyContent_Returns400(string? content)
     {
-        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Bad Reply", "Content", null));
+        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Bad Reply", "Content", null, "test-password-123"));
         var post = await postRes.Content.ReadFromJsonAsync<PostResponse>();
         Assert.NotNull(post);
 
-        var replyRequest = new CreateReplyRequest(content!, "Author");
+        var replyRequest = new CreateReplyRequest(content!, "Author", "test-password-123");
         var response = await _client.PostAsJsonAsync($"/boards/tech/posts/{post.PublicId}/replies", replyRequest);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -259,12 +259,12 @@ public class CreateEndpointsTests : IDisposable
     [Fact]
     public async Task CreateReply_ContentExceeding5000Chars_Returns400()
     {
-        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Huge Reply", "Content", null));
+        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Huge Reply", "Content", null, "test-password-123"));
         var post = await postRes.Content.ReadFromJsonAsync<PostResponse>();
         Assert.NotNull(post);
 
         var longContent = new string('r', 5001);
-        var replyRequest = new CreateReplyRequest(longContent, "Author");
+        var replyRequest = new CreateReplyRequest(longContent, "Author", "test-password-123");
         var response = await _client.PostAsJsonAsync($"/boards/tech/posts/{post.PublicId}/replies", replyRequest);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -275,12 +275,12 @@ public class CreateEndpointsTests : IDisposable
     [Fact]
     public async Task CreateReply_AuthorExceeding30Chars_Returns400()
     {
-        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Long Author", "Content", null));
+        var postRes = await _client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Thread for Long Author", "Content", null, "test-password-123"));
         var post = await postRes.Content.ReadFromJsonAsync<PostResponse>();
         Assert.NotNull(post);
 
         var longAuthor = new string('x', 31);
-        var replyRequest = new CreateReplyRequest("Valid content", longAuthor);
+        var replyRequest = new CreateReplyRequest("Valid content", longAuthor, "test-password-123");
         var response = await _client.PostAsJsonAsync($"/boards/tech/posts/{post.PublicId}/replies", replyRequest);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -291,7 +291,7 @@ public class CreateEndpointsTests : IDisposable
     [Fact]
     public async Task CreateReply_UnknownBoard_Returns404()
     {
-        var replyRequest = new CreateReplyRequest("Reply content", "Author");
+        var replyRequest = new CreateReplyRequest("Reply content", "Author", "test-password-123");
         var response = await _client.PostAsJsonAsync("/boards/nonexistent/posts/some-post-1/replies", replyRequest);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -300,7 +300,7 @@ public class CreateEndpointsTests : IDisposable
     [Fact]
     public async Task CreateReply_UnknownPost_Returns404()
     {
-        var replyRequest = new CreateReplyRequest("Reply content", "Author");
+        var replyRequest = new CreateReplyRequest("Reply content", "Author", "test-password-123");
         var response = await _client.PostAsJsonAsync("/boards/tech/posts/nonexistent-post-9999/replies", replyRequest);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -313,13 +313,13 @@ public class CreateEndpointsTests : IDisposable
         var client = factory.CreateClient();
 
         // Create first post (Post A)
-        var resA = await client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Post A", "Content A", null));
+        var resA = await client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Post A", "Content A", null, "test-password-123"));
         var postA = await resA.Content.ReadFromJsonAsync<PostResponse>();
 
         await Task.Delay(20);
 
         // Create second post (Post B) - this one is now at the top
-        var resB = await client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Post B", "Content B", null));
+        var resB = await client.PostAsJsonAsync("/boards/tech/posts", new CreatePostRequest("Post B", "Content B", null, "test-password-123"));
         var postB = await resB.Content.ReadFromJsonAsync<PostResponse>();
 
         // Verify Post B is at top
@@ -330,7 +330,7 @@ public class CreateEndpointsTests : IDisposable
         await Task.Delay(20);
 
         // Add reply to Post A (bumping Post A)
-        var replyRes = await client.PostAsJsonAsync($"/boards/tech/posts/{postA.PublicId}/replies", new CreateReplyRequest("Bump Post A!", null));
+        var replyRes = await client.PostAsJsonAsync($"/boards/tech/posts/{postA.PublicId}/replies", new CreateReplyRequest("Bump Post A!", null, "test-password-123"));
         Assert.Equal(HttpStatusCode.Created, replyRes.StatusCode);
 
         // Verify Post A is now moved to the top!
