@@ -42,6 +42,7 @@ public class ForumTestFactory : WebApplicationFactory<Program>
                     ["RateLimiting:LoginLimit"] = "10000",
                     ["RateLimiting:SignupLimit"] = "10000",
                     ["RateLimiting:RecoverLimit"] = "10000",
+                    ["RateLimiting:DelPostLimit"] = "10000",
                 });
             });
         }

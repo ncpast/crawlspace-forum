@@ -151,6 +151,49 @@ public class RateLimitingTests(PostgresFixture pg)
     }
 
     [Fact]
+    public async Task Delete_ExceedingLimit_Returns429()
+    {
+        using var factory = new ForumTestFactory(_pg.ConnectionString, useRealRateLimits: true);
+        using var client = factory.CreateClient();
+
+        for (int i = 0; i < 5; i++)
+        {
+            var threadResponse = await client.PostAsJsonAsync(
+                "/boards/nonexistent/posts/nonexistent/delete",
+                new
+                {
+                    password = "test"
+                }
+            );
+
+            Assert.Equal(HttpStatusCode.NotFound, threadResponse.StatusCode);
+
+            var replyResponse = await client.PostAsJsonAsync(
+                "/replies/999999/delete",
+                new
+                {
+                    password = "test"
+                }
+            );
+
+            Assert.Equal(HttpStatusCode.NotFound, replyResponse.StatusCode);
+        }
+
+        var rejectedResponse = await client.PostAsJsonAsync(
+            "/boards/nonexistent/posts/nonexistent/delete",
+            new
+            {
+                password = "test"
+            }
+        );
+
+        Assert.Equal(
+            HttpStatusCode.TooManyRequests,
+            rejectedResponse.StatusCode
+        );
+    }
+
+    [Fact]
     public async Task DifferentIPs_HaveIndependentRateLimits()
     {
         using var baseFactory = new ForumTestFactory(_pg.ConnectionString, useRealRateLimits: true);
