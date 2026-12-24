@@ -106,7 +106,8 @@ app.MapGet("/boards/{board}/posts", async (string board, AppDbContext db) =>
             p.Author,
             p.CreatedAt,
             p.BumpedAt,
-            p.Replies.Count
+            p.Replies.Count,
+            p.DeletedAt != null
         ))
         .ToListAsync();
 
@@ -141,9 +142,11 @@ app.MapGet("/boards/{board}/posts/{publicId}", async (string board, string publi
                     r.Id,
                     r.Content,
                     string.IsNullOrWhiteSpace(r.Author) ? "Anonymous" : r.Author,
-                    r.CreatedAt
+                    r.CreatedAt,
+                    r.DeletedAt != null
                 ))
-                .ToList()
+                .ToList(),
+            p.DeletedAt != null
         ))
         .FirstOrDefaultAsync();
 
@@ -323,7 +326,8 @@ app.MapPost("/boards/{board}/posts", async (
         post.Author,
         post.CreatedAt,
         post.BumpedAt,
-        0
+        0,
+        false
     );
 
     return Results.Created($"/boards/{board}/posts/{post.PublicId}", response);
@@ -424,7 +428,8 @@ app.MapPost("/boards/{board}/posts/{publicId}/replies",
         reply.Id,
         reply.Content,
         reply.Author ?? "Anonymous",
-        reply.CreatedAt
+        reply.CreatedAt,
+        false
     );
 
     return Results.Created($"/boards/{board}/posts/{publicId}", response);

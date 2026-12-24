@@ -326,7 +326,7 @@ public class ReadEndpointsTests : IDisposable
         var post = doc.RootElement[0];
 
         Assert.Equal(
-            ["id", "publicId", "title", "content", "author", "createdAt", "bumpedAt", "replyCount"],
+            ["id", "publicId", "title", "content", "author", "createdAt", "bumpedAt", "replyCount", "isDeleted"],
             post.EnumerateObject().Select(p => p.Name).ToArray());
         Assert.Equal("2026-11-01T12:00:00Z", post.GetProperty("createdAt").GetString());
         Assert.Equal("2026-11-01T12:00:00Z", post.GetProperty("bumpedAt").GetString());
@@ -357,12 +357,12 @@ public class ReadEndpointsTests : IDisposable
         var thread = doc.RootElement;
 
         Assert.Equal(
-            ["id", "publicId", "title", "content", "author", "createdAt", "bumpedAt", "replies"],
+            ["id", "publicId", "title", "content", "author", "createdAt", "bumpedAt", "replies", "isDeleted"],
             thread.EnumerateObject().Select(p => p.Name).ToArray());
 
         var reply = thread.GetProperty("replies")[0];
         Assert.Equal(
-            ["id", "content", "author", "createdAt"],
+            ["id", "content", "author", "createdAt", "isDeleted"],
             reply.EnumerateObject().Select(p => p.Name).ToArray());
         Assert.Equal("Anonymous", reply.GetProperty("author").GetString());
         Assert.Equal("2026-11-01T12:00:00Z", reply.GetProperty("createdAt").GetString());

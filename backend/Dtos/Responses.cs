@@ -10,14 +10,16 @@ public record PostResponse(
     string Author,
     DateTime CreatedAt,
     DateTime BumpedAt,
-    int ReplyCount
+    int ReplyCount,
+    bool IsDeleted
 );
 
 public record ReplyResponse(
     long Id,
     string Content,
     string Author,
-    DateTime CreatedAt
+    DateTime CreatedAt,
+    bool IsDeleted
 );
 
 public record ThreadResponse(
@@ -28,7 +30,8 @@ public record ThreadResponse(
     string Author,
     DateTime CreatedAt,
     DateTime BumpedAt,
-    IReadOnlyList<ReplyResponse> Replies
+    IReadOnlyList<ReplyResponse> Replies,
+    bool IsDeleted
 );
 
 public record AuthResponse(string Username, string Role);

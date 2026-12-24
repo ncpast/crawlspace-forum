@@ -17,10 +17,10 @@ public class DtoContractTests
     {
         var now = DateTime.UtcNow;
         var dto = new ThreadResponse(1, "t-1", "t", "c", "Anonymous", now, now,
-            [new ReplyResponse(2, "r", "Anonymous", now)]);
+            [new ReplyResponse(2, "r", "Anonymous", now, false)], false);
 
         Assert.Equal(
-            new[] { "author", "bumpedAt", "content", "createdAt", "id", "publicId", "replies", "title" },
+            new[] { "author", "bumpedAt", "content", "createdAt", "id", "isDeleted", "publicId", "replies", "title" },
             Keys(dto));
     }
 
@@ -28,10 +28,10 @@ public class DtoContractTests
     public void PostResponse_has_the_expected_json_shape()
     {
         var now = DateTime.UtcNow;
-        var dto = new PostResponse(1, "t-1", "t", "c", "Anonymous", now, now, 0);
+        var dto = new PostResponse(1, "t-1", "t", "c", "Anonymous", now, now, 0, false);
 
         Assert.Equal(
-            new[] { "author", "bumpedAt", "content", "createdAt", "id", "publicId", "replyCount", "title" },
+            new[] { "author", "bumpedAt", "content", "createdAt", "id", "isDeleted", "publicId", "replyCount", "title" },
             Keys(dto));
     }
 }
