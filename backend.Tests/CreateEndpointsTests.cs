@@ -21,8 +21,9 @@ public class CreateEndpointsTests : IDisposable
         _client  = _factory.CreateClient();
     }
 
-    public void Dispose() 
+    public void Dispose()
     {
+        _client.Dispose();
         _factory.Dispose();
     }
 
@@ -348,5 +349,107 @@ public class CreateEndpointsTests : IDisposable
         Assert.NotNull(thread);
         Assert.Single(thread.Replies);
         Assert.Equal("Bump Post A!", thread.Replies[0].Content);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public async Task CreatePost_MissingDeletePassword_Returns400(
+        string? password)
+    {
+        var request = new CreatePostRequest(
+            "Valid title",
+            "Valid content",
+            "Anonymous",
+            password
+        );
+
+        var response = await _client.PostAsJsonAsync(
+            "/boards/tech/posts",
+            request
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreatePost_DeletePasswordOver100Characters_Returns400()
+    {
+        var request = new CreatePostRequest(
+            "Valid title",
+            "Valid content",
+            "Anonymous",
+            new string('a', 101)
+        );
+
+        var response = await _client.PostAsJsonAsync(
+            "/boards/tech/posts",
+            request
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public async Task CreateReply_MissingDeletePassword_Returns400(
+        string? password)
+    {
+        var postResponse = await _client.PostAsJsonAsync(
+            "/boards/tech/posts",
+            new CreatePostRequest(
+                "Test thread",
+                "Content",
+                "Anonymous",
+                "post-password"
+            )
+        );
+
+        Assert.Equal(HttpStatusCode.Created, postResponse.StatusCode);
+
+        var post = await postResponse.Content.ReadFromJsonAsync<PostResponse>();
+        Assert.NotNull(post);
+
+        var response = await _client.PostAsJsonAsync(
+            $"/boards/tech/posts/{post.PublicId}/replies",
+            new CreateReplyRequest(
+                "Valid reply",
+                "Anonymous",
+                password
+            )
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateReply_DeletePasswordOver100Characters_Returns400()
+    {
+        var postResponse = await _client.PostAsJsonAsync(
+            "/boards/tech/posts",
+            new CreatePostRequest(
+                "Test thread",
+                "Content",
+                "Anonymous",
+                "post-password"
+            )
+        );
+
+        Assert.Equal(HttpStatusCode.Created, postResponse.StatusCode);
+
+        var post = await postResponse.Content.ReadFromJsonAsync<PostResponse>();
+        Assert.NotNull(post);
+
+        var response = await _client.PostAsJsonAsync(
+            $"/boards/tech/posts/{post.PublicId}/replies",
+            new CreateReplyRequest(
+                "Valid reply",
+                "Anonymous",
+                new string('a', 101)
+            )
+        );
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

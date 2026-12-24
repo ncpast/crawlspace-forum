@@ -21,7 +21,8 @@ public class ForumTestFactory : WebApplicationFactory<Program>
         // a fresh, empty database per factory, inside the shared container
         _connectionString = new NpgsqlConnectionStringBuilder(connectionString)
         {
-            Database = "test_" + Guid.NewGuid().ToString("N")
+            Database = "test_" + Guid.NewGuid().ToString("N"),
+            Pooling = false
         }.ConnectionString;
     }
 
