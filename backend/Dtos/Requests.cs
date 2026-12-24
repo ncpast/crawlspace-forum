@@ -22,3 +22,5 @@ public record RecoverRequest(
     string? RecoveryCode,
     string? NewPassword
 );
+
+public record DeleteContentRequest(string? DeletePassword);

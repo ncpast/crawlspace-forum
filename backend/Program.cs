@@ -155,6 +155,66 @@ app.MapGet("/boards/{board}/posts/{publicId}", async (string board, string publi
     return Results.Ok(thread);
 }).RequireRateLimiting("read");
 
+app.MapPost("/boards/{board}/posts/{publicId}/delete", async (
+    string board,
+    string publicId,
+    DeleteContentRequest req,
+    AppDbContext db,
+    IPasswordHasher<Post> passwordHasher) =>
+{
+    var boardEntity = await db.Boards
+        .FirstOrDefaultAsync(b => b.Slug == board);
+
+    if (boardEntity is null)
+    {
+        return Results.NotFound();
+    }
+
+    var post = await db.Posts
+        .FirstOrDefaultAsync(p =>
+            p.BoardId == boardEntity.Id &&
+            p.PublicId == publicId);
+
+    if (post is null || post.DeletedAt is not null)
+    {
+        return Results.NotFound();
+    }
+
+    if (req is null || string.IsNullOrEmpty(req.DeletePassword))
+    {
+        return Results.BadRequest(new
+        {
+            message = "Delete password is required."
+        });
+    }
+
+    if (post.DeletePasswordHash is null)
+    {
+        return Results.StatusCode(403);
+    }
+
+    var verificationResult = passwordHasher.VerifyHashedPassword(
+        post,
+        post.DeletePasswordHash,
+        req.DeletePassword
+    );
+
+    if (verificationResult == PasswordVerificationResult.Failed)
+    {
+        return Results.StatusCode(403);
+    }
+
+    post.DeletedAt = DateTime.UtcNow;
+    post.DeletedBy = DeleteActor.Self;
+
+    post.Title = "[ content deleted ]";
+    post.Content = "[ content deleted ]";
+
+    await db.SaveChangesAsync();
+
+    return Results.NoContent();
+});
+
 app.MapPost("/boards/{board}/posts", async (
     string board,
     CreatePostRequest req,
@@ -386,6 +446,53 @@ app.MapGet("/auth/me", async (
         Role = account.Role.ToString()
     });
 }).RequireRateLimiting("read");
+
+app.MapPost("/replies/{id:long}/delete", async (
+    long id,
+    DeleteContentRequest req,
+    AppDbContext db,
+    IPasswordHasher<Reply> passwordHasher) =>
+{
+    var reply = await db.Replies
+        .FirstOrDefaultAsync(r => r.Id == id);
+
+    if (reply is null || reply.DeletedAt is not null)
+    {
+        return Results.NotFound();
+    }
+
+    if (req is null || string.IsNullOrEmpty(req.DeletePassword))
+    {
+        return Results.BadRequest(new
+        {
+            message = "Delete password is required."
+        });
+    }
+
+    if (reply.DeletePasswordHash is null)
+    {
+        return Results.StatusCode(403);
+    }
+
+    var verificationResult = passwordHasher.VerifyHashedPassword(
+        reply,
+        reply.DeletePasswordHash,
+        req.DeletePassword
+    );
+
+    if (verificationResult == PasswordVerificationResult.Failed)
+    {
+        return Results.StatusCode(403);
+    }
+
+    reply.DeletedAt = DateTime.UtcNow;
+    reply.DeletedBy = DeleteActor.Self;
+    reply.Content = "[ content deleted ]";
+
+    await db.SaveChangesAsync();
+
+    return Results.NoContent();
+});
 
 app.MapAuthEndpoints();
 
