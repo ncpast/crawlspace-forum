@@ -74,6 +74,13 @@ public static class RateLimitingExtensions
                 configuration.GetValue<int?>("RateLimiting:RecoverLimit") ?? 5,
                 TimeSpan.FromHours(1)
             );
+
+            AddIpPolicy(
+                options,
+                "delete-post",
+                configuration.GetValue<int?>("RateLimiting:DelPostLimit") ?? 10,
+                TimeSpan.FromMinutes(1)
+            );
         });
 
         return services;

@@ -213,7 +213,7 @@ app.MapPost("/boards/{board}/posts/{publicId}/delete", async (
     await db.SaveChangesAsync();
 
     return Results.NoContent();
-});
+}).RequireRateLimiting("delete-post");
 
 app.MapPost("/boards/{board}/posts", async (
     string board,
@@ -492,7 +492,7 @@ app.MapPost("/replies/{id:long}/delete", async (
     await db.SaveChangesAsync();
 
     return Results.NoContent();
-});
+}).RequireRateLimiting("delete-post");
 
 app.MapAuthEndpoints();
 
