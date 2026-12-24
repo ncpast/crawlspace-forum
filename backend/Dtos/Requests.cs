@@ -23,4 +23,4 @@ public record RecoverRequest(
     string? NewPassword
 );
 
-public record DeleteContentRequest(string? DeletePassword);
+public record DeleteContentRequest(string? Password);

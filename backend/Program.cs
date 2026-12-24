@@ -180,7 +180,7 @@ app.MapPost("/boards/{board}/posts/{publicId}/delete", async (
         return Results.NotFound();
     }
 
-    if (req is null || string.IsNullOrEmpty(req.DeletePassword))
+    if (req is null || string.IsNullOrEmpty(req.Password))
     {
         return Results.BadRequest(new
         {
@@ -196,7 +196,7 @@ app.MapPost("/boards/{board}/posts/{publicId}/delete", async (
     var verificationResult = passwordHasher.VerifyHashedPassword(
         post,
         post.DeletePasswordHash,
-        req.DeletePassword
+        req.Password
     );
 
     if (verificationResult == PasswordVerificationResult.Failed)
@@ -461,7 +461,7 @@ app.MapPost("/replies/{id:long}/delete", async (
         return Results.NotFound();
     }
 
-    if (req is null || string.IsNullOrEmpty(req.DeletePassword))
+    if (req is null || string.IsNullOrEmpty(req.Password))
     {
         return Results.BadRequest(new
         {
@@ -477,7 +477,7 @@ app.MapPost("/replies/{id:long}/delete", async (
     var verificationResult = passwordHasher.VerifyHashedPassword(
         reply,
         reply.DeletePasswordHash,
-        req.DeletePassword
+        req.Password
     );
 
     if (verificationResult == PasswordVerificationResult.Failed)
