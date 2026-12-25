@@ -40,3 +40,14 @@ public record SignupResponse(
     string Role,
     string RecoveryCode
 );
+
+public record ModerationLogResponse(
+    long Id,
+    string Moderator,
+    string Action,
+    long? PostId,
+    long? ReplyId,
+    string? TargetUsername,
+    string? Reason,
+    DateTime CreatedAt
+);

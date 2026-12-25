@@ -54,6 +54,11 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     if (db.Database.IsRelational())
         db.Database.Migrate();
+
+    AdminSeeder.SeedAdmin(
+        db,
+        builder.Configuration,
+        scope.ServiceProvider.GetRequiredService<IPasswordHasher<Account>>());
 }
 
 app.UseRateLimiter();
@@ -85,7 +90,7 @@ app.MapGet("/boards/{board}/posts", async (string board, AppDbContext db) =>
 
     var posts = await db.Posts
         .AsNoTracking()
-        .Where(p => p.BoardId == boardEntity.Id)
+        .Where(p => p.BoardId == boardEntity.Id && p.DeletedAt == null)
         .OrderByDescending(p => p.BumpedAt)
         .Take(50)
         .Select(p => new PostResponse(
@@ -96,7 +101,7 @@ app.MapGet("/boards/{board}/posts", async (string board, AppDbContext db) =>
             p.Author,
             p.CreatedAt,
             p.BumpedAt,
-            p.Replies.Count
+            p.Replies.Count(r => r.DeletedAt == null)
         ))
         .ToListAsync();
 
@@ -116,7 +121,7 @@ app.MapGet("/boards/{board}/posts/{publicId}", async (string board, string publi
 
     var thread = await db.Posts
         .AsNoTracking()
-        .Where(p => p.BoardId == boardEntity.Id && p.PublicId == publicId)
+        .Where(p => p.BoardId == boardEntity.Id && p.PublicId == publicId && p.DeletedAt == null)
         .Select(p => new ThreadResponse(
             p.Id,
             p.PublicId,
@@ -126,6 +131,7 @@ app.MapGet("/boards/{board}/posts/{publicId}", async (string board, string publi
             p.CreatedAt,
             p.BumpedAt,
             p.Replies
+                .Where(r => r.DeletedAt == null)
                 .OrderBy(r => r.Id)
                 .Select(r => new ReplyResponse(
                     r.Id,
@@ -244,7 +250,7 @@ app.MapPost("/boards/{board}/posts/{publicId}/replies", async (string board, str
     }
 
     var post = await db.Posts
-        .FirstOrDefaultAsync(p => p.BoardId == boardEntity.Id && p.PublicId == publicId);
+        .FirstOrDefaultAsync(p => p.BoardId == boardEntity.Id && p.PublicId == publicId && p.DeletedAt == null);
 
     if (post is null)
     {
@@ -324,6 +330,7 @@ app.MapGet("/auth/me", async (
 }).RequireRateLimiting("read");
 
 app.MapAuthEndpoints();
+app.MapModerationEndpoints();
 
 app.Run();
 
