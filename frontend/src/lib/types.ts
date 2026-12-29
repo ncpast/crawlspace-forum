@@ -14,12 +14,14 @@ export interface PostSummary {
   createdAt: string;
   bumpedAt: string;
   replyCount: number;
+  isDeleted: boolean;
 }
 
 export interface NewPost {
   title: string;
   content: string;
   author?: string;
+  deletePassword: string;
 }
 
 export interface Reply {
@@ -27,18 +29,20 @@ export interface Reply {
   content: string;
   author: string;
   createdAt: string;
+  isDeleted: boolean;
 }
 
 export interface NewReply {
   content: string;
   author?: string;
+  deletePassword: string;
 }
 
 export interface Thread extends Omit<PostSummary, "replyCount"> {
   replies: Reply[];
 }
 
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string; status?: number };
 
 export interface User {
   username: string;
