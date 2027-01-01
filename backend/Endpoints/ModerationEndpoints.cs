@@ -8,8 +8,9 @@ namespace Backend.Endpoints;
 
 public static class ModerationEndpoints
 {
-    private const int MaxReasonLength = 500;
-    private const int MaxLogEntries = 100;
+    private const int    MaxReasonLength = 500;
+    private const int    MaxLogEntries   = 100;
+    private const string DeletedText     = "[ content deleted ]";
 
     public static void MapModerationEndpoints(this WebApplication app)
     {
@@ -43,6 +44,8 @@ public static class ModerationEndpoints
             var now = DateTime.UtcNow;
             post.DeletedAt = now;
             post.DeletedBy = DeleteActor.Mod;
+            post.Title     = DeletedText;
+            post.Content   = DeletedText;
 
             db.ModerationLogs.Add(new ModerationLog
             {
@@ -88,6 +91,7 @@ public static class ModerationEndpoints
             var now = DateTime.UtcNow;
             reply.DeletedAt = now;
             reply.DeletedBy = DeleteActor.Mod;
+            reply.Content   = DeletedText;
 
             db.ModerationLogs.Add(new ModerationLog
             {
