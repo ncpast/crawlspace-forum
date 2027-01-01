@@ -330,6 +330,7 @@ app.MapGet("/auth/me", async (
 
 app.MapAuthEndpoints();
 app.MapModerationEndpoints();
+app.MapReportEndpoints();
 
 app.Run();
 

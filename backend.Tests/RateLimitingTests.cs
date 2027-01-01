@@ -276,4 +276,31 @@ public class RateLimitingTests(PostgresFixture pg)
             }
         }
     }
+
+    [Fact]
+    public async Task CreateReport_ExceedingLimit_Returns429()
+    {
+        using var factory = new ForumTestFactory(_pg.ConnectionString, useRealRateLimits: true);
+        using var client = factory.CreateClient();
+
+        for (int i = 0; i < 5; i++)
+        {
+            var response = await client.PostAsJsonAsync(
+                "/reports",
+                new { reason = "" }
+            );
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        }
+
+        var rejectedResponse = await client.PostAsJsonAsync(
+            "/reports",
+            new { reason = "" }
+        );
+
+        Assert.Equal(
+            HttpStatusCode.TooManyRequests,
+            rejectedResponse.StatusCode
+        );
+    }
 }

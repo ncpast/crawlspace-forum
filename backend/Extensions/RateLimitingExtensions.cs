@@ -74,6 +74,13 @@ public static class RateLimitingExtensions
                 configuration.GetValue<int?>("RateLimiting:RecoverLimit") ?? 5,
                 TimeSpan.FromHours(1)
             );
+
+            AddIpPolicy(
+                options,
+                "create-report",
+                configuration.GetValue<int?>("RateLimiting:CreateReportLimit") ?? 5,
+                TimeSpan.FromMinutes(10)
+            );
         });
 
         return services;

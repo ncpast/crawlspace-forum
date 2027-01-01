@@ -17,3 +17,7 @@ public record RecoverRequest(
 public record ModDeleteRequest(string? Reason);
 
 public record UpdateRoleRequest(string? Role);
+
+public record CreateReportRequest(long? PostId, long? ReplyId, string? Reason);
+
+public record ModReportActionRequest(string? Reason);

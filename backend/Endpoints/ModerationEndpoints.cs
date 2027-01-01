@@ -196,7 +196,7 @@ public static class ModerationEndpoints
         });
     }
 
-    private static async Task<(Account? Account, IResult? Error)> RequireRoleAsync(
+    internal static async Task<(Account? Account, IResult? Error)> RequireRoleAsync(
         HttpContext context,
         CurrentAccountService currentAccountService,
         params Role[] allowedRoles)

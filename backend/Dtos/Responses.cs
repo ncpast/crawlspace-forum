@@ -51,3 +51,29 @@ public record ModerationLogResponse(
     string? Reason,
     DateTime CreatedAt
 );
+
+public record ReportCreatedResponse(
+    long Id,
+    long? PostId,
+    long? ReplyId,
+    string Reason,
+    string Status,
+    DateTime CreatedAt
+);
+
+public record ModReportResponse(
+    long Id,
+    long? PostId,
+    long? ReplyId,
+    string? ReportedTitle,
+    string ReportedContent,
+    string? ReportedAuthor,
+    string? BoardSlug,
+    string? PostPublicId,
+    string? ReporterUsername,
+    string Reason,
+    string Status,
+    string? ResolvedBy,
+    DateTime? ResolvedAt,
+    DateTime CreatedAt
+);
