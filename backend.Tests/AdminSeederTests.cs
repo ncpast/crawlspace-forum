@@ -32,6 +32,17 @@ public class AdminSeederTests
             .Build();
     }
 
+    private static void AddSession(AppDbContext db, Account account)
+    {
+        db.Sessions.Add(new Session
+        {
+            AccountId = account.Id,
+            TokenHash = "gigatokenhash",
+            ExpiresAt = DateTime.UtcNow.AddDays(1)
+        });
+        db.SaveChanges();
+    }
+
     [Fact]
     public void SeedAdmin_CreatesAdminAccount_WhenMissing()
     {
@@ -62,11 +73,13 @@ public class AdminSeederTests
             Username = "AdminUser",
             NormalizedUsername = "ADMINUSER",
             Role = Role.User,
-            DeletedAt = DateTime.UtcNow
+            DeletedAt = DateTime.UtcNow,
+            RecoveryCodeHash = "gigarecoveryhash"
         };
         existing.PasswordHash = hasher.HashPassword(existing, "OldPassword123!");
         db.Accounts.Add(existing);
         db.SaveChanges();
+        AddSession(db, existing);
 
         var config = CreateConfiguration("adminuser", "NewPassword456!");
 
@@ -81,6 +94,56 @@ public class AdminSeederTests
         Assert.NotEqual(
             PasswordVerificationResult.Failed,
             hasher.VerifyHashedPassword(admin, admin.PasswordHash!, "NewPassword456!"));
+        Assert.Null(admin.RecoveryCodeHash);
+        Assert.Empty(db.Sessions);
+    }
+
+    [Fact]
+    public void SeedAdmin_KeepsSessionsAndRecoveryCode_WhenRunAgainWithSameConfig()
+    {
+        using var db = CreateDbContext();
+        var hasher = new PasswordHasher<Account>();
+        var config = CreateConfiguration("AdminUser", "SuperSecret123!");
+
+        AdminSeeder.SeedAdmin(db, config, hasher);
+
+        var admin = Assert.Single(db.Accounts);
+        admin.RecoveryCodeHash = "gigarecoveryhash";
+        db.SaveChanges();
+        AddSession(db, admin);
+
+        AdminSeeder.SeedAdmin(db, config, hasher);
+
+        Assert.Equal("gigarecoveryhash", Assert.Single(db.Accounts).RecoveryCodeHash);
+        Assert.Single(db.Sessions);
+    }
+
+    [Fact]
+    public void SeedAdmin_RevokesSessionsAndRecoveryCode_WhenUserAlreadyHasAdminPassword()
+    {
+        using var db = CreateDbContext();
+        var hasher = new PasswordHasher<Account>();
+
+        var existing = new Account
+        {
+            Username = "AdminUser",
+            NormalizedUsername = "ADMINUSER",
+            Role = Role.User,
+            RecoveryCodeHash = "gigarecoveryhash"
+        };
+        existing.PasswordHash = hasher.HashPassword(existing, "SuperSecret123!");
+        db.Accounts.Add(existing);
+        db.SaveChanges();
+        AddSession(db, existing);
+
+        var config = CreateConfiguration("AdminUser", "SuperSecret123!");
+
+        AdminSeeder.SeedAdmin(db, config, hasher);
+
+        var admin = Assert.Single(db.Accounts);
+        Assert.Equal(Role.Admin, admin.Role);
+        Assert.Null(admin.RecoveryCodeHash);
+        Assert.Empty(db.Sessions);
     }
 
     [Theory]

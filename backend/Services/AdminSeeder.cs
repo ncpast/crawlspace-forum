@@ -30,6 +30,19 @@ public static class AdminSeeder
             };
             db.Accounts.Add(admin);
         }
+        else
+        {
+            var passwordMatches = admin.PasswordHash is not null
+                && passwordHasher.VerifyHashedPassword(admin, admin.PasswordHash, password)
+                    != PasswordVerificationResult.Failed;
+
+            if (admin.Role == Role.Admin && admin.DeletedAt is null && passwordMatches)
+                return;
+
+            // If someone else already signed up with this username, their recovery hash should not work for the admin account
+            admin.RecoveryCodeHash = null;
+            db.Sessions.RemoveRange(db.Sessions.Where(s => s.AccountId == admin.Id));
+        }
 
         admin.Role = Role.Admin;
         admin.DeletedAt = null;
