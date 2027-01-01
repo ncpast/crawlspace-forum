@@ -504,4 +504,27 @@ public class ModerationEndpointsTests(PostgresFixture pg)
         // Unknown username
         Assert.Equal(HttpStatusCode.NotFound, (await adminClient.PutAsJsonAsync("/admin/accounts/NoSuchUser/role", new UpdateRoleRequest("Mod"))).StatusCode);
     }
+
+    [Fact]
+    public async Task UpdateRole_LogsChangeOnce_WithOldAndNewRole()
+    {
+        using var factory = new ForumTestFactory(_pg.ConnectionString);
+        using var adminClient = await CreateLoggedInClientAsync(factory, "AdminLog", "Password123!", Role.Admin);
+        using var _ = await CreateLoggedInClientAsync(factory, "LogTarget", "Password123!", Role.User);
+
+        Assert.Equal(HttpStatusCode.OK, (await adminClient.PutAsJsonAsync("/admin/accounts/LogTarget/role", new UpdateRoleRequest("Mod"))).StatusCode);
+
+        // Same role again: nothing changes, so no second log entry
+        Assert.Equal(HttpStatusCode.OK, (await adminClient.PutAsJsonAsync("/admin/accounts/LogTarget/role", new UpdateRoleRequest("Mod"))).StatusCode);
+
+        var logs = await adminClient.GetFromJsonAsync<List<ModerationLogResponse>>("/mod/log");
+        Assert.NotNull(logs);
+        var log = Assert.Single(logs);
+        Assert.Equal("AdminLog", log.Moderator);
+        Assert.Equal("ChangeRole", log.Action);
+        Assert.Equal("LogTarget", log.TargetUsername);
+        Assert.Equal("User -> Mod", log.Reason);
+        Assert.Null(log.PostId);
+        Assert.Null(log.ReplyId);
+    }
 }
