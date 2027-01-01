@@ -24,3 +24,5 @@ public record RecoverRequest(
 );
 
 public record DeleteContentRequest(string? Password);
+public record ModDeleteRequest(string? Reason);
+public record UpdateRoleRequest(string? Role);
