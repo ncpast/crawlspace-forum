@@ -171,6 +171,20 @@ public static class ModerationEndpoints
             if (target.Id == admin!.Id && newRole != Role.Admin)
                 return Results.BadRequest(new { message = "You cannot demote your own admin account." });
 
+            var oldRole = target.Role;
+
+            if (oldRole == newRole)
+                return Results.Ok(new AuthResponse(target.Username, target.Role.ToString()));
+
+            db.ModerationLogs.Add(new ModerationLog
+            {
+                ModeratorId     = admin!.Id,
+                Action          = ModerationAction.ChangeRole,
+                TargetAccountId = target.Id,
+                Reason          = $"{oldRole} -> {newRole}",
+                CreatedAt       = DateTime.UtcNow
+            });
+
             target.Role = newRole;
             await db.SaveChangesAsync();
 
