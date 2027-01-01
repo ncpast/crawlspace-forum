@@ -54,6 +54,11 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     if (db.Database.IsRelational())
         db.Database.Migrate();
+
+    AdminSeeder.SeedAdmin(
+        db,
+        builder.Configuration,
+        scope.ServiceProvider.GetRequiredService<IPasswordHasher<Account>>());
 }
 
 app.UseRateLimiter();
@@ -244,7 +249,7 @@ app.MapPost("/boards/{board}/posts/{publicId}/replies", async (string board, str
     }
 
     var post = await db.Posts
-        .FirstOrDefaultAsync(p => p.BoardId == boardEntity.Id && p.PublicId == publicId);
+        .FirstOrDefaultAsync(p => p.BoardId == boardEntity.Id && p.PublicId == publicId && p.DeletedAt == null);
 
     if (post is null)
     {
@@ -324,6 +329,7 @@ app.MapGet("/auth/me", async (
 }).RequireRateLimiting("read");
 
 app.MapAuthEndpoints();
+app.MapModerationEndpoints();
 
 app.Run();
 

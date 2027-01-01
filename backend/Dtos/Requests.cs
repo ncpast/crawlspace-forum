@@ -13,3 +13,7 @@ public record RecoverRequest(
     string? RecoveryCode,
     string? NewPassword
 );
+
+public record ModDeleteRequest(string? Reason);
+
+public record UpdateRoleRequest(string? Role);
