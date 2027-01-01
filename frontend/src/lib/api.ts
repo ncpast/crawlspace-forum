@@ -46,17 +46,17 @@ export async function apiPost<T>(
 
   if (res.status === 400 || res.status === 401 || res.status === 409) {
     const body = await res.json().catch(() => null);
-    return { ok: false, error: body?.message ?? "Invalid input." };
+    return { ok: false, error: body?.message ?? "Invalid input.", status: res.status };
   }
 
   if (res.status === 404) {
-    return { ok: false, error: "This board or thread no longer exists." };
+    return { ok: false, error: "This board or thread no longer exists.", status: res.status };
   }
   if (res.status === 429) {
-      return { ok: false, error: RATE_LIMIT_MESSAGE };
+      return { ok: false, error: RATE_LIMIT_MESSAGE, status: res.status };
   }
 
-  return { ok: false, error: "Something went wrong. Try again." };
+  return { ok: false, error: "Something went wrong. Try again.", status: res.status };
 }
 
 export const getHealth = () => apiGet<{ status: string }>("/health");
