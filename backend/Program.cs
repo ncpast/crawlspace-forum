@@ -90,7 +90,7 @@ app.MapGet("/boards/{board}/posts", async (string board, AppDbContext db) =>
 
     var posts = await db.Posts
         .AsNoTracking()
-        .Where(p => p.BoardId == boardEntity.Id && p.DeletedAt == null)
+        .Where(p => p.BoardId == boardEntity.Id)
         .OrderByDescending(p => p.BumpedAt)
         .Take(50)
         .Select(p => new PostResponse(
@@ -101,7 +101,7 @@ app.MapGet("/boards/{board}/posts", async (string board, AppDbContext db) =>
             p.Author,
             p.CreatedAt,
             p.BumpedAt,
-            p.Replies.Count(r => r.DeletedAt == null)
+            p.Replies.Count
         ))
         .ToListAsync();
 
@@ -121,7 +121,7 @@ app.MapGet("/boards/{board}/posts/{publicId}", async (string board, string publi
 
     var thread = await db.Posts
         .AsNoTracking()
-        .Where(p => p.BoardId == boardEntity.Id && p.PublicId == publicId && p.DeletedAt == null)
+        .Where(p => p.BoardId == boardEntity.Id && p.PublicId == publicId)
         .Select(p => new ThreadResponse(
             p.Id,
             p.PublicId,
@@ -131,7 +131,6 @@ app.MapGet("/boards/{board}/posts/{publicId}", async (string board, string publi
             p.CreatedAt,
             p.BumpedAt,
             p.Replies
-                .Where(r => r.DeletedAt == null)
                 .OrderBy(r => r.Id)
                 .Select(r => new ReplyResponse(
                     r.Id,

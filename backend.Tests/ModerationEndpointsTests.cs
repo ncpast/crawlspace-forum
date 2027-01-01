@@ -229,7 +229,7 @@ public class ModerationEndpointsTests(PostgresFixture pg)
     }
 
     [Fact]
-    public async Task ModDeletePost_SoftDeletesPost_HidesFromReads_AndLogsAction()
+    public async Task ModDeletePost_SoftDeletesPost_ShowsDeletedText_AndLogsAction()
     {
         using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var anonClient = CreateClient(factory);
@@ -243,14 +243,19 @@ public class ModerationEndpointsTests(PostgresFixture pg)
 
         Assert.Equal(HttpStatusCode.NoContent, deleteRes.StatusCode);
 
-        // Hidden from board list, thread GET, and reply POST
+        // Still in the board list and thread GET, with the text replaced
         var boardPosts = await anonClient.GetFromJsonAsync<List<PostResponse>>("/boards/tech/posts");
         Assert.NotNull(boardPosts);
-        Assert.DoesNotContain(boardPosts, p => p.Id == post.Id);
+        var summary = Assert.Single(boardPosts, p => p.Id == post.Id);
+        Assert.Equal("[ content deleted ]", summary.Title);
+        Assert.Equal("[ content deleted ]", summary.Content);
 
-        var threadRes = await anonClient.GetAsync($"/boards/tech/posts/{post.PublicId}");
-        Assert.Equal(HttpStatusCode.NotFound, threadRes.StatusCode);
+        var thread = await anonClient.GetFromJsonAsync<ThreadResponse>($"/boards/tech/posts/{post.PublicId}");
+        Assert.NotNull(thread);
+        Assert.Equal("[ content deleted ]", thread.Title);
+        Assert.Equal("[ content deleted ]", thread.Content);
 
+        // A deleted thread takes no new replies
         var replyRes = await anonClient.PostAsJsonAsync(
             $"/boards/tech/posts/{post.PublicId}/replies",
             new CreateReplyRequest("Too late", "Anon"));
@@ -263,6 +268,8 @@ public class ModerationEndpointsTests(PostgresFixture pg)
         var dbPost = await db.Posts.SingleAsync(p => p.Id == post.Id);
         Assert.NotNull(dbPost.DeletedAt);
         Assert.Equal(DeleteActor.Mod, dbPost.DeletedBy);
+        Assert.Equal("[ content deleted ]", dbPost.Title);
+        Assert.Equal("[ content deleted ]", dbPost.Content);
 
         var modAccount = await db.Accounts.SingleAsync(a => a.NormalizedUsername == "MODALICE");
         var log = await db.ModerationLogs.SingleAsync();
@@ -303,7 +310,7 @@ public class ModerationEndpointsTests(PostgresFixture pg)
     }
 
     [Fact]
-    public async Task ModDeleteReply_SoftDeletesReply_HidesFromThreadAndReplyCount_AndLogsAction()
+    public async Task ModDeleteReply_SoftDeletesReply_ShowsDeletedText_AndLogsAction()
     {
         using var factory = new ForumTestFactory(_pg.ConnectionString);
         using var anonClient = CreateClient(factory);
@@ -318,15 +325,17 @@ public class ModerationEndpointsTests(PostgresFixture pg)
 
         Assert.Equal(HttpStatusCode.NoContent, deleteRes.StatusCode);
 
-        // Thread still exists, reply is omitted, replyCount is 0
+        // Reply is still in the thread and the reply count, with the text replaced
         var thread = await anonClient.GetFromJsonAsync<ThreadResponse>($"/boards/tech/posts/{post.PublicId}");
         Assert.NotNull(thread);
-        Assert.Empty(thread.Replies);
+        var threadReply = Assert.Single(thread.Replies);
+        Assert.Equal(reply.Id, threadReply.Id);
+        Assert.Equal("[ content deleted ]", threadReply.Content);
 
         var boardPosts = await anonClient.GetFromJsonAsync<List<PostResponse>>("/boards/tech/posts");
         Assert.NotNull(boardPosts);
         var summary = Assert.Single(boardPosts, p => p.Id == post.Id);
-        Assert.Equal(0, summary.ReplyCount);
+        Assert.Equal(1, summary.ReplyCount);
 
         // Verified in DB
         using var scope = factory.Services.CreateScope();
@@ -335,6 +344,7 @@ public class ModerationEndpointsTests(PostgresFixture pg)
         var dbReply = await db.Replies.SingleAsync(r => r.Id == reply.Id);
         Assert.NotNull(dbReply.DeletedAt);
         Assert.Equal(DeleteActor.Mod, dbReply.DeletedBy);
+        Assert.Equal("[ content deleted ]", dbReply.Content);
 
         var modAccount = await db.Accounts.SingleAsync(a => a.NormalizedUsername == "MODCAROL");
         var log = await db.ModerationLogs.SingleAsync();
